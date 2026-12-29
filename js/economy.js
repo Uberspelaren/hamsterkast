@@ -6,7 +6,7 @@ export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'han
   gear:Object.fromEntries(GEAR.map(g=>[g.id,0])),perks:Object.fromEntries(PERKS.map(p=>[p.id,0])),
   best:0,bestThrow:0,cards:[],life:{throws:0,coins:0,perfect:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
   missions:[0,1,2],nextMission:3,missionsDone:0,streak:0,time:0,finished:false,finishTime:0,
-  opt:{sound:true,music:true,shake:true},seen:{}});
+  opt:{sound:true,music:true,shake:true,speed:1},seen:{}});
 
 // monotone interpolation of real km in log space, so speed never jumps backwards
 const XS=LANDMARKS.map(l=>l.x), LG=LANDMARKS.map(l=>Math.log(l.km+.18)); // .18 km offset keeps the first metres close to 1:1

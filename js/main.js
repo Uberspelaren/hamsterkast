@@ -24,7 +24,7 @@ function title(){ const n=LANDMARKS.find(l=>l.x>save.best),t=$('title');t.hidden
 function hint(){ title(); const n=save.life.throws;let h='';
   if(screen==='ready'){ if(phase==='angle')h=n<3?'Tap to set the angle':'';else if(phase==='power')h=n<3?'Tap again near the top':''; }
   $('hint').innerHTML=h; }
-function purse(){$('kr').textContent=E.kr(save.kr);$('seeds').textContent=save.seeds;$('shopBtn').querySelector('.dot').hidden=!anyBuy();}
+function purse(){speedLabel();$('kr').textContent=E.kr(save.kr);$('seeds').textContent=save.seeds;$('shopBtn').querySelector('.dot').hidden=!anyBuy();}
 const anyBuy=()=>E.offers(save).some(o=>E.canBuy(save,o))||PERKS.some(p=>save.perks[p.id]<p.max&&save.seeds>=p.cost[save.perks[p.id]]);
 
 // ---------- input ----------
@@ -40,6 +40,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.p
 const keys={};
 addEventListener('keydown',e=>{ if(e.repeat||e.target.tagName==='TEXTAREA')return; if(e.key==='Escape'){if(screen==='menu')closeMenu();else if(screen==='shop'||screen==='album'||screen==='goals')reset();else if(!paused&&(screen==='ready'||screen==='fly'))menu();return;}
   if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&screen!=='fly'&&screen!=='ready')return;
+  if(e.key==='f'||e.key==='F'){toggleSpeed();return;}
   if([' ','ArrowDown','ArrowRight','Shift','s','d'].includes(e.key)){e.preventDefault();if(document.activeElement)document.activeElement.blur();keys[e.key]=1;if(e.key===' '&&screen==='ready')tap();} });
 addEventListener('keyup',e=>{delete keys[e.key];});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k];holds.clear();boostHeld=false;});
@@ -70,7 +71,7 @@ function passing(){ // landmarks passed during this throw
 let last=performance.now(),acc=0,playAcc=0;const H=1/120;
 let hudT=0;
 function loop(now){ requestAnimationFrame(loop); let dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden)return; if(window.__speed)dt*=window.__speed;
-  if(!paused)save.time+=dt; const sim=paused?0:dt; pt+=sim;
+  if(!paused)save.time+=dt; const spd=save.opt.speed===2?2:1,sim=paused?0:screen==='fly'||phase==='fire'?dt*spd:dt; pt+=sim; // aiming keeps its normal speed
   if(screen==='ready'&&!paused){ if(phase==='angle')angle=.72-.6*Math.cos(pt*2.5);
     else if(phase==='power'){const q=(pt*.95)%2;power=q<1?q:2-q;power=power*power*.35+power*.65;$('powerPin').style.left=power*100+'%';}
     else if(phase==='fire'){fireP=Math.min(1,fireP+sim/.35);if(fireP>=1){const o=LAUNCH[save.launcher].seat({t:now/1000,phase:'fire',p:1,angle});run.launch(angle,power,run.isPerfect,Math.max(1.5,Math.min(9,-o.y)));run.x=Math.max(0,Math.min(6,o.x));screen='fly';phase='idle';$('fly').hidden=false;$('boost').hidden=!run.st.thrust;
@@ -79,7 +80,7 @@ function loop(now){ requestAnimationFrame(loop); let dt=Math.min(.05,(now-last)/
       else if(run.st.ld&&!save.seen.glide){save.seen.glide=1;$('hint').innerHTML='Hold to dive, let go to swoop up';setTimeout(()=>{$('hint').innerHTML='';},3000);}
       else if(save.life.throws===3){$('hint').innerHTML='Go for the bright zone on the meter';setTimeout(()=>{$('hint').innerHTML='';},2500);} } } }
   if(screen==='fly'&&!paused){ run.dive=holds.size>0||!!keys[' ']||!!keys.ArrowDown||!!keys.s;run.boost=boostHeld||!!keys.ArrowRight||!!keys.Shift||!!keys.d;
-    acc+=dt;while(acc>=H){run.step(H);acc-=H;} events();passing();scare-=dt;
+    acc+=sim;while(acc>=H){run.step(H);acc-=H;} events();passing();scare-=dt;
     hudT-=dt;if(hudT<=0){hudT=.07;hud();}
     if(run.mode==='end'){endT+=dt;if(endT>.75)finish();} }
   if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
@@ -149,7 +150,7 @@ function menu(){ back=screen;paused=true;screen='menu';const fly=back==='fly',o=
    ${[['sound','Sound effects'],['music','Music'],['shake','Screen shake']].map(([k,n])=>`<div class="opt">${n}<button class="sw" role="switch" aria-label="${n}" aria-checked="${o[k]}" data-o="${k}"></button></div>`).join('')}
    <div class="opt">Move your save to another device<button class="buy use" data-a="save">Save code</button></div>
    ${fly?'<div class="opt">Give up on this throw<button class="buy use" data-a="stop">Land now</button></div>':'<div class="opt">Start over from zero<button class="buy use" data-a="wipe">Erase</button></div>'}
-   <p class="sub" style="margin-top:12px">Keyboard: Space to throw and dive, right arrow to boost.<br>No hamsters were harmed. Hampus signed a form.</p></div><div class="foot"><button class="btn red" data-a="close">${fly?'Keep flying':'Back to throwing'}</button></div>`);
+   <p class="sub" style="margin-top:12px">Keyboard: Space to throw and dive, right arrow to boost, F for 2x speed.<br>No hamsters were harmed. Hampus signed a form.</p></div><div class="foot"><button class="btn red" data-a="close">${fly?'Keep flying':'Back to throwing'}</button></div>`);
   on(s,'[data-o]',b=>{const k=b.dataset.o;o[k]=!o[k];b.setAttribute('aria-checked',o[k]);snd.setOpt(o);snd.play('click');store();});
   on(s,'[data-a=close]',closeMenu);on(s,'[data-a=stop]',()=>{paused=false;screen='fly';finish();});on(s,'[data-a=save]',codeSheet);
   on(s,'[data-a=wipe]',()=>{const q=sheet(`<div class="head"><h2>Erase everything?</h2></div><div class="body"><p>Your ${save.cards.length} postcards, upgrades and ${E.kr(save.kr)} kr will be gone. This cannot be undone.</p></div><div class="foot"><button class="btn red" data-a="keep">Keep playing</button><button class="btn" data-a="yes">Erase my save</button></div>`);on(q,'[data-a=keep]',closeMenu);on(q,'[data-a=yes]',()=>{const op=save.opt;save=E.newSave();save.opt=op;store();paused=false;reset();});}); }
@@ -164,7 +165,10 @@ function win(res){ snd.play('africa');view.burst(run.x,8,90,[C.red,C.mustard,C.w
    <table class="sum"><tr><td>Throws</td><td>${save.life.throws}</td></tr><tr><td>Time played</td><td>${hm(save.finishTime)}</td></tr><tr><td>Total distance flown</td><td>${E.dist(save.life.km)}</td></tr><tr><td>Seagulls offended</td><td>${save.life.gulls}</td></tr><tr class="tot"><td>Earned</td><td>${E.kr(res.total)} kr</td></tr></table></div></div><div class="foot"><button class="btn red" data-a="go">Throw him again</button></div>`);
   const cv=s.querySelector('.hero'),c=cv.getContext('2d'),A=LMART.godahopp;const g=c.createLinearGradient(0,0,0,380);g.addColorStop(0,'#d9849a');g.addColorStop(1,'#ffe3bd');c.fillStyle=g;c.fillRect(0,0,1040,380);c.fillStyle='#8fae62';c.fillRect(0,350,1040,30);const k=345/A.h;c.save();c.translate(520,352);c.scale(k,k);A.draw(c);A.live&&A.live(c,1);c.restore();c.save();c.translate(870,290);c.scale(58,58);drawHamster(c,{t:1,pose:'happy',glider:'none',booster:'none',boosting:0,ball:0,helmet:0});c.restore();
   on(s,'[data-a=go]',reset); }
-$('shopBtn').onclick=()=>{snd.unlock();snd.play('click');shop(save.life.throws<4?'throw':null);};$('albumBtn').onclick=()=>{snd.unlock();snd.play('click');album();};$('goalBtn').onclick=()=>{snd.unlock();snd.play('click');goals();};$('menuBtn').onclick=()=>{snd.unlock();if(screen==='ready'||screen==='fly')menu();};
+$('shopBtn').onclick=()=>{snd.unlock();snd.play('click');shop(save.life.throws<4?'throw':null);};$('albumBtn').onclick=()=>{snd.unlock();snd.play('click');album();};$('goalBtn').onclick=()=>{snd.unlock();snd.play('click');goals();};function speedLabel(){const f=save.opt.speed===2,b=$('speedBtn');b.textContent=f?'2x':'1x';b.classList.toggle('fast',f);b.setAttribute('aria-label',`Game speed ${f?2:1}x, tap to change`);}
+function toggleSpeed(){if(screen!=='ready'&&screen!=='fly')return;save.opt.speed=save.opt.speed===2?1:2;snd.play('click');speedLabel();store();}
+$('speedBtn').onclick=()=>{snd.unlock();toggleSpeed();$('speedBtn').blur();};
+$('menuBtn').onclick=()=>{snd.unlock();if(screen==='ready'||screen==='fly')menu();};
 setInterval(store,20000);
 if(/[?&]dev\b/.test(location.search))window.__g={get save(){return save;},set save(s){save=s;},get run(){return run;},get screen(){return screen;},get phase(){return phase;},get power(){return power;},get angle(){return angle;},reset,shop,album,goals,menu,store,view,E,finish};
 // lettering is baked into landmark bitmaps, so wait for the font before the first frame

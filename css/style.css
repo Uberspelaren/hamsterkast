@@ -15,6 +15,8 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 .kr:before,.seeds:before{content:"";width:20px;height:20px;border-radius:50%;background:var(--mus);box-shadow:inset -3px -2px 0 var(--musd)}
 .seeds:before{width:13px;height:20px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;transform:rotate(25deg);margin-left:4px}
 .round{position:absolute;right:calc(10px + var(--r));top:calc(8px + var(--t));width:44px;height:44px;border-radius:50%;background:var(--ink)}
+#speedBtn{right:calc(62px + var(--r));color:var(--white);font-weight:700;font-size:17px}
+#speedBtn.fast{background:var(--mus);color:var(--ink)}
 .round svg{width:22px;fill:var(--white);display:block;margin:auto}
 #fly{position:absolute;left:0;right:0;top:calc(52px + var(--t));text-align:center;color:var(--white)}
 #dist{font:400 clamp(34px,10vw,54px)/1 "Bowlby One",Impact,sans-serif;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
@@ -90,6 +92,6 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 textarea{width:100%;height:80px;font:13px monospace;user-select:text;-webkit-user-select:text;border:2px solid var(--ink);border-radius:6px;background:var(--white);padding:6px}
 .hero{display:block;width:100%;height:190px}
 @media (orientation:landscape) and (max-height:560px){
- #title{top:calc(10px + var(--t));left:52%;right:calc(60px + var(--r));text-align:right}#title h1{font-size:32px;-webkit-text-stroke-width:7px}#title span{font-size:14px;margin-top:2px}#title b{font-size:18px}
+ #title{top:calc(10px + var(--t));left:52%;right:calc(118px + var(--r));text-align:right}#title h1{font-size:32px;-webkit-text-stroke-width:7px}#title span{font-size:14px;margin-top:2px}#title b{font-size:18px}
  #fly{top:calc(8px + var(--t))}#dist{font-size:32px}#route{margin-top:5px}#toast{bottom:calc(10px + var(--b))}#hint{bottom:calc(76px + var(--b));font-size:19px}.card{max-height:calc(100% - 10px);max-width:680px}.head{padding:8px 16px 4px}.foot{padding:6px 12px calc(8px + var(--b))}.btn{min-height:46px}.tabs button{padding:6px}.big{font-size:36px}.hero{height:110px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

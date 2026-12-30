@@ -4,7 +4,7 @@ import {COSTS} from './costs.js';
 
 export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'hand',glider:0,booster:0,own:{glider:[0],booster:[0]},goal:null,
   gear:Object.fromEntries(GEAR.map(g=>[g.id,0])),perks:Object.fromEntries(PERKS.map(p=>[p.id,0])),
-  best:0,bestThrow:0,cards:[],life:{throws:0,coins:0,perfect:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
+  best:0,bestThrow:0,cards:[],life:{throws:0,coins:0,perfect:0,smash:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
   missions:[0,1,2],nextMission:3,missionsDone:0,streak:0,dry:0,time:0,finished:false,finishTime:0,
   opt:{sound:true,music:true,shake:true,speed:1},seen:{}});
 
@@ -64,6 +64,7 @@ export function settle(s,r){
   const st=r.st,first=s.life.throws===0,rec=r.x>s.best;
   s.life.throws++; for(const k of ['coins','golfers','moose','gulls','camels','elephants'])s.life[k]+=r.n[k]||0;
   s.dry=r.n.lucky||r.n.jackpot?0:(s.dry||0)+1; // unlucky throws make the next one luckier
+  if(r.smash)s.life.smash++;
   if(r.perfect){s.life.perfect++;s.streak++;}else s.streak=0;
   const newCards=LANDMARKS.filter(l=>r.x>=l.x&&!s.cards.includes(l.id)); newCards.forEach(l=>s.cards.push(l.id));
   const dist=Math.round(income(r.x)*st.mul),coins=Math.round(r.coinKr*st.mul*st.coinMul),cards=Math.round(newCards.reduce((a,l)=>a+(l.x?income(l.x)*.8:0),0)*st.mul);

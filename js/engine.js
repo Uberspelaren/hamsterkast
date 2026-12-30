@@ -11,7 +11,7 @@ export class Run{
     this.n={coins:0,seeds:0,bounces:0,helpers:0,slams:0,rings:0,gulls:0,golfers:0,moose:0,camels:0,elephants:0,lucky:0,jackpot:0};
     this.ev=[];this.things=[];this.gx=14;this.sx=22;this.ahead=60;this.fillGround(80);
   }
-  launch(angle,p,perfect,y=2){ const v=this.st.v*(perfect?1.1:.62+.38*p);this.perfect=perfect;this.y=y;this.vx=Math.cos(angle)*v;this.vy=Math.sin(angle)*v;this.mode='fly';this.emit('launch',{perfect}); }
+  launch(angle,p,perfect,y=2,smash=false){ this.smash=smash;const v=this.st.v*(smash?1.35:perfect?1.1:.62+.38*p);this.perfect=perfect;this.y=y;this.vx=Math.cos(angle)*v;this.vy=Math.sin(angle)*v;this.mode='fly';this.emit('launch',{perfect,smash}); }
   emit(k,d){this.ev.push({k,x:this.x,y:this.y,...d});}
   add(k,x,y){this.things.push({k,x,y,hit:-1,d:THINGS[k],ph:this.R()*6});}
   // densest close to home, where throws are short

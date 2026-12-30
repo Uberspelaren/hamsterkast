@@ -18,7 +18,7 @@ export class Run{
     this.st=st;this.R=rng(seed);this.x=0;this.y=2;this.vx=0;this.vy=0;this.t=0;this.mode='wait';this.climb=false;this.dive=false;this.boost=false;this.burn=0;this.over=false;this.flaps=2;this.up=false;
     this.fuel=st.fuel;this.winds=st.winds;this.top=0;this.air=0;this.airBest=0;this.coinKr=0;this.boosting=false;
     this.n={coins:0,fuel:0,seeds:0,bounces:0,helpers:0,slams:0,rings:0,gulls:0,golfers:0,moose:0,camels:0,elephants:0,lucky:0,jackpot:0,stars:0,cows:0,comets:0,teapots:0,holes:0,asteroids:0,planets:0,rockets:0,seals:0,aliens:0,smoose:0,robots:0,whales:0};
-    this.ride=0;this.hot=false;this.apex=0;this.met={};this.rocket=!WORLD&&this.R()<.07+.012*Math.min(8,st.dry);this.mega=this.R()<.8+.04*Math.min(5,st.dry)?1+Math.floor(this.R()*2.5):0;
+    this.ride=0;this.hot=false;this.apex=0;this.met={};this.rocket=!WORLD&&this.R()<.07+.012*Math.min(8,st.dry);this.mega=this.R()<(.8+.04*Math.min(5,st.dry))*Math.min(1,st.v/50)?1+Math.floor(this.R()*2.5):0;
     this.ev=[];this.things=[];this.gx=14;this.sx=22;this.ahead=60;this.fillGround(80);
   }
   launch(angle,p,perfect,y=2,smash=false){ this.smash=smash;const v=this.st.v*(smash?1.35:perfect?1.1:.62+.38*p);this.perfect=perfect;this.y=y;this.vx=Math.cos(angle)*v;this.vy=Math.sin(angle)*v;this.mode='fly';this.emit('launch',{perfect,smash}); }
@@ -64,10 +64,10 @@ export class Run{
       if(d.bad){this.vx*=.6;this.vy*=.4;this.emit('bad',{thing:o.k});return;}
       // belly flop: come down hard without holding, or dive on purpose
       const slam=this.dive&&this.vy<-6||!this.climb&&this.vy<-(9+.07*st.v),m=slam?1.35+.12*st.slam:1;
-      const f=(d.spring||1.12)*(slam?1.12+.02*st.slam:1); // always leaves faster than he came, trampolines most of all
+      const soft=Math.min(1,.4+st.v/80),f=(1+((d.spring||1.12)-1)*soft)*(slam?1+(.12+.02*st.slam)*soft:1); // always leaves faster than he came, trampolines most of all
       const cap=Math.max(st.v*1.05,26),grow=(a,b)=>Math.max(a*1.1,Math.min(cap,Math.max(a*f,b))),ivx=this.vx;
       this.vy=grow(Math.abs(this.vy),Math.abs(this.vy)*.55+d.up*k*m);this.vx=grow(ivx,ivx+d.fw*k*m*.8);this.y=Math.max(this.y,.1);
-      if(o.k==='mega'){const q=st.v*(.62+.1*this.R())*this.tired()+6;this.vy=Math.max(this.vy,q*.75);this.vx=Math.max(this.vx,q*.8);}
+      if(o.k==='mega'){const q=st.v*(.62+.1*this.R())*this.tired()+Math.min(6,st.v*.08);this.vy=Math.max(this.vy,q*.75);this.vx=Math.max(this.vx,q*.8);}
       if(this.mode==='roll')this.mode='fly';this.n.helpers++;if(slam)this.n.slams++;if(d.stat)this.n[d.stat]++;refuel();if(!this.jackpot())this.emit('helper',{thing:o.k,slam,gain:Math.hypot(this.vx,this.vy)/v});return;
     }
     switch(o.k){
@@ -109,7 +109,7 @@ export class Run{
       if(this.dive)aN=-G*1.1;
       else if(v>3&&(st.ld||this.climb)&&!this.hot){ // after a rocket trip he falls home with his wings folded
         // Wings only ever help: turning is almost free, so height becomes distance. Holding pulls up for height, letting go glides flat.
-        const vs=st.ld?st.vs:15,L=st.ld||1.2,th=Math.atan2(this.vy,this.vx),lift=(v/(vs*(this.climb?.72:1)))**2,flat=-.35/L,swoop=this.vy<0&&v<this.apex*1.7+12?-(this.climb?FLOAT:SWOOP):flat; // on the way down he picks up speed first, then stretches it into distance
+        const vs=st.ld?st.vs:15,L=st.ld||1.2,th=Math.atan2(this.vy,this.vx),lift=(v/(vs*(this.climb?.72:1)))**2,flat=-.35/L,swoop=this.vy<0&&v<this.apex*1.7+Math.min(12,st.v*.15)?-(this.climb?FLOAT:SWOOP):flat; // on the way down he picks up speed first, then stretches it into distance
         const want=this.climb?(v>vs*LEVEL&&(this.vy>=0||v>this.apex*1.6)?.5+.12*L:swoop):v>vs*1.3&&this.vy>=0?.06:swoop;
         aN=Math.max(0,Math.min(G*lift,G*(st.ld?this.climb?1.6+.6*L:1.1+.35*L:.4),G*Math.cos(th)+(want-th)*v*(this.climb?2.6:1.4)));
         if(!this.climb&&th>.02)aN=0;drag=drag*(1-.07*L)+aN/L*.25*(st.ld?1+this.air*.02:1.4); }

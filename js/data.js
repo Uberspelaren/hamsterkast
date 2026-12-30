@@ -41,8 +41,8 @@ const EARTH_MARKS = [
 ];
 
 const EARTH_LAUNCHERS = [
- {id:'hand',name:'Bare hand',v:16,txt:'An arm, a dream and a hamster who signed the form.',up:'Push-ups'},
- {id:'sling',name:'Slingshot',v:23,txt:'Birch fork, bicycle tube. Banned at Kullavik school.',up:'Tighter rubber'},
+ {id:'hand',name:'Bare hand',v:12.5,txt:'An arm, a dream and a hamster who signed the form.',up:'Push-ups'},
+ {id:'sling',name:'Slingshot',v:20,txt:'Birch fork, bicycle tube. Banned at Kullavik school.',up:'Tighter rubber'},
  {id:'trolley',name:'Shopping trolley ramp',v:34,txt:'Borrowed from Singan. One wheel wobbles.',up:'Oil the wheel'},
  {id:'catapult',name:'Midsummer catapult',v:47,txt:'Used to be a maypole. The village has moved on.',up:'More frog dances'},
  {id:'golf',name:'The Long Driver',v:60,txt:'Särö GK would like it noted that this is not a legal club.',up:'Swing lessons'},

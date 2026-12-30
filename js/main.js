@@ -128,12 +128,13 @@ function finish(){ const st=run,km=E.kmAt(st.x),res=E.settle(save,st);store();sc
   if(res.won)return win(res);
   const cards=res.newCards.filter(l=>l.x),rows=[['Distance',res.dist],[`${st.n.coins} coins`,res.coins]];if(res.cards)rows.push([cards.length>1?`${cards.length} new postcards`:'New postcard: '+cards[0].name,res.cards]);
   const b=anyBuy(),nx=LANDMARKS.find(l=>l.x>save.best);
-  const s=sheet(`<div class="body" style="padding-top:16px">${res.rec&&!res.first?'<div class="rec">New record!</div>':''}<div class="big">${E.dist(km)}</div><p class="sub">${place(st.x)}</p>
-   <table class="sum">${rows.map(r=>`<tr><td>${r[0]}</td><td>${E.kr(r[1])} kr</td></tr>`).join('')}${res.seeds?`<tr><td>Golden seeds found</td><td>${res.seeds}</td></tr>`:''}<tr class="tot"><td>Earned</td><td>${E.kr(res.total)} kr</td></tr></table>
+  const s=sheet(`<div class="body" style="padding-top:16px">${res.rec&&!res.first?'<div class="rec">New record!</div>':''}<div class="big" id="resKm">${E.dist(km)}</div><p class="sub">${place(st.x)}</p>
+   <table class="sum">${rows.map(r=>`<tr><td>${r[0]}</td><td>${E.kr(r[1])} kr</td></tr>`).join('')}${res.seeds?`<tr><td>Golden seeds found</td><td>${res.seeds}</td></tr>`:''}<tr class="tot"><td>Earned</td><td id="resKr">${E.kr(res.total)} kr</td></tr></table>
    ${res.newSky.map(m=>`<div class="note sky">Space postcard: ${m.name} <b>+3 golden seeds</b></div>`).join('')}${res.sky.map(g=>`<div class="note sky">Space goal: ${g.txt} <b>+${g.s} golden seed${g.s>1?'s':''}</b></div>`).join('')}
    ${res.done.map(i=>`<div class="note">Goal done: ${MISSIONS[i].txt} <b>+${MISSIONS[i].s} golden seed${MISSIONS[i].s>1?'s':''}</b></div>`).join('')}
    ${nx&&!cards.length?`<p class="sub" style="margin:10px 0 0">Next stop: ${nx.name}, ${E.dist(nx.km)} from Singan</p>`:''}${goalBar()}</div>
    <div class="foot"><button class="btn ${b?'':'red'}" data-a="again">Throw again</button><button class="btn ${b?'red':''}" data-a="shop">${b?'Buy upgrades':'Shop'}</button></div>`);
+  if(!reduced){const a=performance.now(),k=s.querySelector('#resKm'),q=s.querySelector('#resKr'),step=()=>{const u=Math.min(1,(performance.now()-a)/700),e=1-(1-u)**3;if(!k.isConnected)return;k.textContent=E.dist(km*e);q.textContent=E.kr(Math.round(res.total*e))+' kr';if(u<1)requestAnimationFrame(step);};step();}
   if(res.done.length||res.newSky.length||res.sky.length)snd.play('seed');
   on(s,'[data-a=again]',reset);on(s,'[data-a=shop]',()=>shop('throw')); }
 function place(x){let l=LANDMARKS[0];for(const q of LANDMARKS)if(q.x<=x)l=q;const n=LANDMARKS[LANDMARKS.indexOf(l)+1];if(x<20)return 'Still on the Singan car park';if(!n)return 'Past the Cape, into the penguins';return x-l.x<40?`Landed at ${l.name}`:n.x-x<40?`So close to ${n.name}`:`Somewhere between ${l.name.split(',')[0]} and ${n.name}`;}

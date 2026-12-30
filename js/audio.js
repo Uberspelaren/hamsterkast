@@ -24,6 +24,8 @@ const S={
   helper:t=>{tone(180,t,.32,{type:'sine',v:.4,to:640});tone(270,t,.32,{v:.13,to:960});},
   slam:t=>{hiss(t,.35,900,120,.5,'lowpass');tone(90,t,.4,{type:'sine',v:.55,to:40});tone(240,t+.05,.4,{v:.2,to:1100});},
   jackpot:t=>{[0,4,7,12,16,19,24,28].forEach((n,i)=>{tone(523*2**(n/12),t+i*.055,.35,{type:'square',v:.07});});hiss(t,.7,400,5000,.35);tone(80,t,.5,{type:'sine',v:.5,to:320});},
+  ignite:(t,o)=>{const k=(o.b||0)/8;hiss(t,.35+k*.2,5000,300,.55,'lowpass');tone(120+40*k,t,.3,{type:'square',v:.16,to:45});tone(260,t,.35,{type:'sawtooth',v:.12,to:900+700*k});tone(60,t,.4,{type:'sine',v:.6,to:30});},
+  overdrive:t=>{hiss(t,.6,800,7000,.4);[0,7,12].forEach((n,i)=>tone(330*2**(n/12),t+i*.05,.4,{type:'sawtooth',v:.1,to:660*2**(n/12)}));},
   smash:t=>{hiss(t,.5,6000,90,.7,'lowpass');tone(70,t,.7,{type:'sine',v:.8,to:26});tone(1400,t,.5,{type:'square',v:.07,to:180});[0,7,12,19,24].forEach((n,i)=>tone(392*2**(n/12),t+.22+i*.05,.5,{type:'sawtooth',v:.07}));},
   upgrade:t=>{hiss(t,.12,3000,900,.35);tone(110,t,.25,{type:'square',v:.16,to:70});tone(220,t+.14,.4,{type:'sawtooth',v:.09,to:880});[0,4,7,12].forEach((n,i)=>tone(784*2**(n/12),t+.25+i*.05,.3,{v:.13}));},
   bad:t=>{tone(230,t,.25,{type:'sawtooth',v:.12,to:90});}, wind:t=>[0,5,9].forEach((n,i)=>tone(392*2**(n/12),t+i*.07,.25,{v:.16})),
@@ -33,7 +35,7 @@ const S={
   africa:t=>{[0,4,7,12,16,19,24].forEach((n,i)=>{tone(392*2**(n/12),t+i*.11,.9,{v:.17});tone(196*2**(n/12),t+i*.11,.9,{type:'sine',v:.14});});},
 };
 export function play(k,o={}){if(A&&opt.sound&&A.state==='running'&&S[k])S[k](now()+.001,o);}
-export function flight(v,boost,on){if(!A)return;const t=now();windG.gain.setTargetAtTime(on?Math.min(.22,v/600):0,t,.12);windF.frequency.setTargetAtTime(250+v*9,t,.12);boostG.gain.setTargetAtTime(boost?.4:0,t,.03);boostF.frequency.setTargetAtTime(600+v*8,t,.1);}
+export function flight(v,boost,on){if(!A)return;const t=now();windG.gain.setTargetAtTime(on?Math.min(.22,v/600):0,t,.12);windF.frequency.setTargetAtTime(250+v*9,t,.12);boostG.gain.setTargetAtTime(boost?.75:0,t,.03);boostF.frequency.setTargetAtTime(600+v*8,t,.1);}
 // Three original tunes in the spirit of 90s tracker modules: fast pulse arpeggios, octave bass, a pulse lead with echo and a noise kit.
 // One character is a sixteenth note. Lead digits are scale steps (a = 10, b = 11 ...), "-" holds, "." rests. Drums: k kick, s snare, h hat, o open hat.
 const MIN=[0,2,3,5,7,8,10],DOR=[0,2,3,5,7,9,10],MAJ=[0,2,4,5,7,9,10],PHR=[0,1,4,5,7,8,10];

@@ -25,6 +25,15 @@ export function backFx(c,w,h,lv,tier,t,ch){
 export function chargeFx(c,x,y,tier,t,ch,r){ if(ch<=.02)return;const[a,b]=fxCol(tier);
   c.save();c.lineCap='round';for(let i=0;i<14;i++){const k=(t*(1.4+ch*2)+i*.382)%1,q=i*2.399,d=r*(3.4-2.6*k);c.globalAlpha=k*ch;c.strokeStyle=i%2?a:b;c.lineWidth=r*.1;c.beginPath();c.moveTo(x+Math.cos(q)*d,y+Math.sin(q)*d);c.lineTo(x+Math.cos(q)*(d+r*.7*ch),y+Math.sin(q)*(d+r*.7*ch));c.stroke();}c.restore();
   if(tier>=6&&ch>.45){const s=Math.floor(t*18);for(let i=0;i<3;i++){const q=s*1.7+i*2.1;zig(c,x,y,x+Math.cos(q)*r*2*ch,y+Math.sin(q)*r*2*ch,s+i,r*.09,b);}} }
+// Booster exhaust behind Hampus. ang = flight direction, r = his size in pixels, lv = booster 0..8, burn = seconds held
+const JET=[['#f0dcae','#ffffff'],['#4fb8ff','#e6fbff'],['#ff5a2e','#ffe07a'],['#7bd65a','#f4ffcf'],['#ff8a2b','#ffe07a'],['#ff4a2e','#ffc93c'],['#33c9ff','#dcfbff'],['#7dff6a','#f2ffd9'],['#b25cff','#ff8fe0']];
+export function jet(c,x,y,ang,r,t,lv,burn,over){ const[a,b]=JET[lv]||JET[0],n=Math.min(1,burn*7),len=r*(2.6+lv*.3)*n*(over?1.7:1),wd=r*(.6+lv*.04)*(over?1.25:1);
+  c.save();c.translate(x,y);glow(c,0,0,r*(1.9+(over?.9:0)),a,.55);c.rotate(-ang-Math.PI/2);c.translate(0,-r*.55);
+  for(const k of[-1,0,1])flame(c,k*wd*.75,0,wd*(k?.7:1),len*(k?.62:1),t*1.6+k,a,b);
+  if(over)for(let i=1;i<4;i++){const q=(i/4+t*3)%1;ell(c,0,-len*q,wd*(1.3-q),wd*.3*(1-q*.6),b);}
+  c.restore(); }
+// streaks that rush past while boosting
+export function rush(c,W,H,t,k,col){ c.save();c.fillStyle=col;for(let i=0;i<14;i++){const q=(t*(3.2+i%4*.7)+i*.377)%1,y=H*((i*.6180339)%1)*.8,l=W*(.12+.2*((i*.37)%1));c.globalAlpha=k*.5*Math.sin(q*Math.PI);c.fillRect(W*1.25-q*W*1.7,y,l,2+i%3);}c.restore(); }
 // k = 0..1 progress after the shot; r = size in pixels
 export function blast(c,x,y,ang,tier,k,r,smash){ const[a,b]=smash?['#ffb31a','#fff6c8']:fxCol(tier),e=1-(1-k)*(1-k);c.save();c.translate(x,y);c.rotate(-ang);
   for(let i=0;i<(smash?3:2);i++){const q=e-i*.16;if(q<=0)continue;c.globalAlpha=(1-k)*.9;c.strokeStyle=i%2?b:a;c.lineWidth=r*.16*(1-k)+1;c.beginPath();c.ellipse(r*.5*q,0,r*1.1*q,r*2.3*q,0,0,TAU);c.stroke();}

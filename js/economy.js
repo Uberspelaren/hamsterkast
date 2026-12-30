@@ -2,7 +2,7 @@
 import {LANDMARKS,LAUNCHERS,LEVELS,GLIDERS,BOOSTERS,GEAR,PERKS,MISSIONS} from './data.js';
 import {COSTS} from './costs.js';
 
-export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'hand',glider:0,booster:0,own:{glider:[0],booster:[0]},goal:null,
+export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'hand',glider:0,booster:0,own:{glider:[0],booster:[0]},goal:null,wings:1,
   gear:Object.fromEntries(GEAR.map(g=>[g.id,0])),perks:Object.fromEntries(PERKS.map(p=>[p.id,0])),
   best:0,bestThrow:0,cards:[],life:{throws:0,coins:0,perfect:0,smash:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
   missions:[0,1,2],nextMission:3,missionsDone:0,streak:0,dry:0,time:0,finished:false,finishTime:0,
@@ -27,7 +27,7 @@ export function stats(s){
   const i=LAUNCHERS.findIndex(l=>l.id===s.launcher),L=LAUNCHERS[i],nx=LAUNCHERS[i+1],lvl=s.launchers[L.id]||0;
   const v=(L.v+((nx?nx.v:L.v*1.2)-L.v)*.15*lvl)*(1+.015*s.perks.tail);
   const g=GLIDERS[s.glider],b=BOOSTERS[s.booster],q=s.gear;
-  return {launcher:L.id,tier:i,v,glider:g.id,ld:g.ld||0,vs:g.vs||0,booster:b.id,thrust:b.a||0,fuel:(b.T||0)*(1+.06*q.fuel),
+  return {launcher:L.id,tier:i,v,glider:g.id,ld:g.ld||0,vs:g.ld?g.vs+.2*Math.max(0,v-20):0,booster:b.id,thrust:b.a+.12*v*Math.min(1,s.booster/3),fuel:b.T*(1+.06*q.fuel),
     cd:.0013*Math.pow(.965,q.aero),rest:.6+.017*q.ball,fric:.79+.008*q.ball,roll:9-.5*q.ball,
     mul:(1+.12*q.sponsor)*(1+s.cards.length*(.02+.005*s.perks.cards)),coinMul:1+.25*s.perks.coins,
     magnet:q.magnet*1.5,luck:q.luck,dry:s.dry||0,slam:q.slam,ball:q.ball,winds:s.perks.wind,refuel:.1*s.perks.refuel,

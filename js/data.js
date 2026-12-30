@@ -65,27 +65,27 @@ export const LEVELS = 5; // power levels per launcher
 // gliders: ld = glide ratio, vs = stall speed
 export const GLIDERS = [
  {id:'none',name:'Nothing',txt:'Fur only.'},
- {id:'bag',name:'Plastic bag',ld:1.6,vs:13,txt:'From Singan, 7 kr, reusable.'},
- {id:'umbrella',name:'Umbrella',ld:1.8,vs:16,txt:'Inside out within seconds, as is tradition on the west coast.'},
- {id:'kite',name:'Kite',ld:2.1,vs:19,txt:'Nobody is holding the other end.'},
- {id:'paper',name:'Giant paper plane',ld:2.4,vs:23,txt:'Folded from one unread municipal newsletter.'},
- {id:'wingsuit',name:'Wingsuit',ld:2.7,vs:27,txt:'Technically he is now a flying squirrel.'},
- {id:'hang',name:'Hang glider',ld:3,vs:32,txt:'With a cup holder.'},
- {id:'jetwing',name:'Carbon jet wing',ld:3.3,vs:37,txt:'Swiss. Precise. Itchy.'},
- {id:'solar',name:'Solar sail',ld:3.6,vs:43,txt:'Pushed along by sunshine and optimism.'},
- {id:'aurora',name:'Aurora wings',ld:3.8,vs:50,txt:'Captured northern lights. They miss Kiruna.'},
+ {id:'bag',name:'Plastic bag',ld:2.15,vs:13,txt:'From Singan, 7 kr, reusable.'},
+ {id:'umbrella',name:'Umbrella',ld:2.3,vs:13,txt:'Inside out within seconds, as is tradition on the west coast.'},
+ {id:'kite',name:'Kite',ld:2.4,vs:13,txt:'Nobody is holding the other end.'},
+ {id:'paper',name:'Giant paper plane',ld:2.6,vs:13,txt:'Folded from one unread municipal newsletter.'},
+ {id:'wingsuit',name:'Wingsuit',ld:2.8,vs:13,txt:'Technically he is now a flying squirrel.'},
+ {id:'hang',name:'Hang glider',ld:3,vs:13,txt:'With a cup holder.'},
+ {id:'jetwing',name:'Carbon jet wing',ld:3.3,vs:13,txt:'Swiss. Precise. Itchy.'},
+ {id:'solar',name:'Solar sail',ld:3.6,vs:13,txt:'Pushed along by sunshine and optimism.'},
+ {id:'aurora',name:'Aurora wings',ld:3.9,vs:13,txt:'Captured northern lights. They miss Kiruna.'},
 ];
 // boosters: a = thrust, T = seconds of fuel at tank level 0
 export const BOOSTERS = [
- {id:'none',name:'Nothing',txt:'Vigorous leg movements.'},
- {id:'soda',name:'Shaken soda bottle',a:22,T:0.5,txt:'Do not open towards face.'},
- {id:'firework',name:'New Year’s rocket',a:27,T:0.55,txt:'Left over from Särö. Slightly damp.'},
- {id:'leaf',name:'Leaf blower',a:32,T:0.65,txt:'Every neighbour’s favourite Sunday sound.'},
- {id:'jetpack',name:'Jetpack',a:37,T:0.75,txt:'One size fits none.'},
- {id:'epa',name:'EPA tractor engine',a:42,T:0.85,txt:'Legally limited to 30 km/h. Legally.'},
- {id:'ion',name:'Ion drive',a:48,T:0.95,txt:'Blue and smug.'},
- {id:'nuclear',name:'Pocket reactor',a:54,T:1.05,txt:'Ringhals says they are missing one.'},
- {id:'warp',name:'Warp drive',a:60,T:1.15,txt:'Space folds. Hampus does not.'},
+ {id:'none',name:'Tiny legs',a:14,T:.35,txt:'Vigorous leg movements.'},
+ {id:'soda',name:'Shaken soda bottle',a:30,T:0.6,txt:'Do not open towards face.'},
+ {id:'firework',name:'New Year’s rocket',a:32,T:0.65,txt:'Left over from Särö. Slightly damp.'},
+ {id:'leaf',name:'Leaf blower',a:34,T:0.7,txt:'Every neighbour’s favourite Sunday sound.'},
+ {id:'jetpack',name:'Jetpack',a:36,T:0.75,txt:'One size fits none.'},
+ {id:'epa',name:'EPA tractor engine',a:38,T:0.8,txt:'Legally limited to 30 km/h. Legally.'},
+ {id:'ion',name:'Ion drive',a:40,T:0.85,txt:'Blue and smug.'},
+ {id:'nuclear',name:'Pocket reactor',a:42,T:0.9,txt:'Ringhals says they are missing one.'},
+ {id:'warp',name:'Warp drive',a:45,T:1,txt:'Space folds. Hampus does not.'},
 ];
 // multi-level gear. fx is applied in economy.js
 export const GEAR = [
@@ -95,7 +95,7 @@ export const GEAR = [
  {id:'sponsor',name:'Sponsor stickers',max:15,txt:'More kronor for every throw.'},
  {id:'magnet',name:'Coin magnet',max:6,txt:'Pulls coins and seeds from further away.'},
  {id:'luck',name:'Lucky four-leaf',max:6,txt:'More helpful things along the route.'},
- {id:'slam',name:'Belly flop',max:6,txt:'Dive onto bouncers for an even bigger kick.'},
+ {id:'slam',name:'Belly flop',max:6,txt:'Let go and drop hard onto bouncers for an even bigger kick.'},
 ];
 // bought with golden sunflower seeds
 export const PERKS = [

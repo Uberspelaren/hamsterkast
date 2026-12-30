@@ -11,7 +11,8 @@ import * as snd from './audio.js';
 const $=id=>document.getElementById(id),KEY='hamsterkast.v1';
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let save=load(),run,phase='idle',angle=.6,power=0,pt=0,fireP=0,screen='ready',paused=false,happy=false,endT=0,scare=0,lastCard=-1,smashAt=.9;
-function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const own=s.own;if(s.dry===undefined)s.kr=Math.round(s.kr*2.5); // the bouncier version pays more and has higher prices, so savings follow
+function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const own=s.own;if(s.dry===undefined)s.kr=Math.round(s.kr*2.5);if(!s.wings)s.kr=Math.round(s.kr*12); // the wings and boost version pays far more and has higher prices, so savings follow
+    // the bouncier version pays more and has higher prices, so savings follow
     for(const k in n)if(n[k]&&typeof n[k]==='object'&&!Array.isArray(n[k]))s[k]={...n[k],...s[k]};if(!own){const upto=n=>Array.from({length:Math.max(1,n|0)},(_,i)=>i);s.own={glider:upto(s.gliders),booster:upto(s.boosters)};} // saves from before skipping existed
   delete s.gliders;delete s.boosters;if(!LAUNCHERS.some(l=>l.id===s.launcher))s.launcher='hand';return{...n,...s};}}catch{}n.opt.shake=!reduced;return n;}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch{}}
@@ -36,11 +37,12 @@ const kronorBuy=()=>{const g=goalOffer();return g?E.canBuy(save,g):E.offers(save
 const anyBuy=()=>kronorBuy()||PERKS.some(p=>save.perks[p.id]<p.max&&save.seeds>=p.cost[save.perks[p.id]]);
 
 // ---------- input ----------
-let holds=new Set();
+let holds=new Map(); // finger -> {y: highest point, dive}
 function tap(){ snd.unlock(); if(screen!=='ready'||paused)return;
   if(phase==='angle'){phase='power';pt=0;snd.play('lock');$('ready').hidden=true;const z=run.st.zone;meter={p:0,zone:[.985-z,.985],smash:[smashAt-SMASH/2,smashAt+SMASH/2],result:null,rt:0};hint();}
   else if(phase==='power'){phase='fire';fireP=0;$('hint').innerHTML='';const m=meter;smashed=power>=m.smash[0]&&power<=m.smash[1];run.isPerfect=smashed||power>=m.zone[0]&&power<=m.zone[1];m.result=smashed?'smash':run.isPerfect?'perfect':'ok';snd.play(smashed?'smash':'lock');if(smashed&&!reduced)freeze=.28;} }
-$('game').addEventListener('pointerdown',e=>{e.preventDefault();if(screen==='ready')tap();else if(screen==='fly'){holds.add(e.pointerId);snd.unlock();}});
+$('game').addEventListener('pointerdown',e=>{e.preventDefault();if(screen==='ready')tap();else if(screen==='fly'){holds.set(e.pointerId,{y:e.clientY,dive:false});snd.unlock();}});
+addEventListener('pointermove',e=>{const h=holds.get(e.pointerId);if(!h)return;h.y=Math.min(h.y,e.clientY);h.dive=e.clientY-h.y>55;});
 const up=e=>holds.delete(e.pointerId);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 const bb=$('boost');let boostHeld=false;
 bb.addEventListener('pointerdown',e=>{e.preventDefault();boostHeld=true;bb.classList.add('on');try{bb.setPointerCapture(e.pointerId);}catch{}});for(const k of['pointerup','pointercancel','lostpointercapture'])bb.addEventListener(k,()=>{boostHeld=false;bb.classList.remove('on');});
@@ -49,7 +51,7 @@ const keys={};
 addEventListener('keydown',e=>{ if(e.repeat||e.target.tagName==='TEXTAREA')return; if(e.key==='Escape'){if(screen==='menu')closeMenu();else if(screen==='shop'||screen==='album'||screen==='goals')reset();else if(!paused&&(screen==='ready'||screen==='fly'))menu();return;}
   if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&screen!=='fly'&&screen!=='ready')return;
   if(e.key==='f'||e.key==='F'){toggleSpeed();return;}
-  if([' ','ArrowDown','ArrowRight','Shift','s','d'].includes(e.key)){e.preventDefault();if(document.activeElement)document.activeElement.blur();keys[e.key]=1;if(e.key===' '&&screen==='ready')tap();} });
+  if([' ','ArrowUp','ArrowDown','ArrowRight','Shift','w','s','d'].includes(e.key)){e.preventDefault();if(document.activeElement)document.activeElement.blur();keys[e.key]=1;if(e.key===' '&&screen==='ready')tap();} });
 addEventListener('keyup',e=>{delete keys[e.key];});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k];holds.clear();boostHeld=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){store();if(screen==='fly'&&!paused)menu();}});
@@ -67,6 +69,10 @@ function events(){ for(const e of run.ev){ switch(e.k){
   case'bounce':snd.play('bounce',{imp:e.imp});view.squash=Math.min(1,e.imp/30);if(e.imp>25&&!reduced)view.shake=Math.max(view.shake,Math.min(.6,e.imp/120));view.burst(e.x,.3,Math.min(14,3+e.imp/5),css(palette(e.x).gd),4+e.imp*.12,{r:.3});scare=0;break;
   case'helper':snd.play(e.slam?'slam':'helper');view.pop(e.slam?'BELLY FLOP! '+(THINGNAME[e.thing]||''):THINGNAME[e.thing]||'BOING!',e.slam?C.mustard:C.white,e.slam?26:24);view.squash=.9;view.burst(e.x,e.y,e.slam?20:9,[C.white,C.mustard,C.red],e.slam?14:9,{r:.22,conf:1});if(e.slam&&!reduced)view.shake=.7;break;
   case'bad':snd.play('bad');view.pop(BAD[e.thing]||'Ouch',C.pink,20);scare=.8;break;
+  case'flap':snd.play('ring');view.squash=-.6;view.burst(e.x,e.y,8,[C.white,C.sand],7,{r:.2});break;
+  case'ignite':snd.play('ignite',{b:save.booster});view.thump(run,save.booster);if(!reduced)view.shake=Math.max(view.shake,.35+save.booster*.05);break;
+  case'overdrive':snd.play('overdrive');view.pop('OVERDRIVE!',C.mustard,34);view.thump(run,save.booster+2);if(!reduced)view.shake=.9;break;
+  case'crash':snd.play('slam');view.pop('SMASHED THROUGH!',C.mustard,26);view.burst(e.x,e.y,26,[C.white,C.mustard,C.red],18,{r:.25,conf:1});if(!reduced)view.shake=.7;break;
   case'lucky':snd.play('slam');view.pop('LUCKY BOUNCE!',C.glow,30);view.squash=1;view.burst(e.x,1,24,[C.leaf,C.glow,C.white],13,{r:.25,conf:1});break;
   case'jackpot':snd.play('jackpot');view.pop('JACKPOT!',C.mustard,44);view.squash=1;if(!reduced)view.shake=1;view.burst(e.x,e.y+1,60,[C.mustard,C.white,C.red,C.glow],20,{r:.3,conf:1,T:1.4});break;
   case'wind':snd.play('wind');view.pop('Second wind!',C.glow,26);break;
@@ -85,11 +91,11 @@ function loop(now){ requestAnimationFrame(loop); let dt=Math.min(.05,(now-last)/
   if(screen==='ready'&&!paused){ if(phase==='angle')angle=.72-.6*Math.cos(pt*2.5);
     else if(phase==='power'){const q=(pt*.95)%2;power=q<1?q:2-q;power=power*power*.35+power*.65;meter.p=power;}
     else if(phase==='fire'){if(freeze>0)freeze-=dt;else fireP=Math.min(1,fireP+sim/.35);meter.rt+=dt;if(fireP>=1){const o=LAUNCH[save.launcher].seat({t:now/1000,phase:'fire',p:1,angle});const k=view.fit(save.launcher,run.st.tier);run.launch(angle,power,run.isPerfect,Math.max(1.5,Math.min(16,-o.y*k)),smashed);run.x=Math.max(-3,Math.min(10,o.x*k));meter=null;view.fire(angle,run.st.tier,smashed);screen='fly';phase='idle';$('fly').hidden=false;$('boost').hidden=!run.st.thrust;
-      if(!save.seen.dive){save.seen.dive=1;$('hint').innerHTML='Hold the screen to dive<small>Dive onto a bouncer for a belly flop</small>';setTimeout(()=>{if(screen==='fly'||phase!=='angle')$('hint').innerHTML='';},3500);}
-      else if(run.st.thrust&&!save.seen.boost){save.seen.boost=1;$('hint').innerHTML='Hold BOOST for thrust';setTimeout(()=>{$('hint').innerHTML='';},3000);}
-      else if(run.st.ld&&!save.seen.glide){save.seen.glide=1;$('hint').innerHTML='Hold to dive, let go to swoop up';setTimeout(()=>{$('hint').innerHTML='';},3000);}
+      if(!save.seen.climb){save.seen.climb=save.seen.dive=1;$('hint').innerHTML='Hold the screen to climb<small>Let go to drop onto bouncers</small>';setTimeout(()=>{if(screen==='fly'||phase!=='angle')$('hint').innerHTML='';},3500);}
+      else if(run.st.thrust&&!save.seen.boost2){save.seen.boost2=1;$('hint').innerHTML='Hold BOOST<small>Coins refill it. Gulls bounce off.</small>';setTimeout(()=>{$('hint').innerHTML='';},3000);}
+      else if(run.st.ld&&!save.seen.glide){save.seen.glide=1;$('hint').innerHTML='Pull up when he is fast<small>Let go to glide far</small>';setTimeout(()=>{$('hint').innerHTML='';},3000);}
       else if(save.life.throws===3){$('hint').innerHTML='Go for the bright zone on the meter';setTimeout(()=>{$('hint').innerHTML='';},2500);} } } }
-  if(screen==='fly'&&!paused){ run.dive=holds.size>0||!!keys[' ']||!!keys.ArrowDown||!!keys.s;run.boost=boostHeld||!!keys.ArrowRight||!!keys.Shift||!!keys.d;
+  if(screen==='fly'&&!paused){ run.dive=[...holds.values()].some(h=>h.dive)||!!keys.ArrowDown||!!keys.s;run.climb=!run.dive&&(holds.size>0||!!keys[' ']||!!keys.ArrowUp||!!keys.w);run.boost=boostHeld||!!keys.ArrowRight||!!keys.Shift||!!keys.d;
     acc+=sim;while(acc>=H){run.step(H);acc-=H;} events();passing();scare-=dt;
     hudT-=dt;if(hudT<=0){hudT=.07;hud();}
     if(run.mode==='end'){endT+=dt;if(endT>.75)finish();} }
@@ -163,7 +169,7 @@ function menu(){ back=screen;paused=true;screen='menu';const fly=back==='fly',o=
    ${[['sound','Sound effects'],['music','Music'],['shake','Screen shake']].map(([k,n])=>`<div class="opt">${n}<button class="sw" role="switch" aria-label="${n}" aria-checked="${o[k]}" data-o="${k}"></button></div>`).join('')}
    <div class="opt">Move your save to another device<button class="buy use" data-a="save">Save code</button></div>
    ${fly?'<div class="opt">Give up on this throw<button class="buy use" data-a="stop">Land now</button></div>':'<div class="opt">Start over from zero<button class="buy use" data-a="wipe">Erase</button></div>'}
-   <p class="sub" style="margin-top:12px">Keyboard: Space to throw and dive, right arrow to boost, F for 2x speed.<br>No hamsters were harmed. Hampus signed a form.</p></div><div class="foot"><button class="btn red" data-a="close">${fly?'Keep flying':'Back to throwing'}</button></div>`);
+   <p class="sub" style="margin-top:12px">Keyboard: Space to throw and climb, down arrow to dive, right arrow to boost, F for 2x speed.<br>Touch: hold to climb, slide your thumb down to dive.<br>No hamsters were harmed. Hampus signed a form.</p></div><div class="foot"><button class="btn red" data-a="close">${fly?'Keep flying':'Back to throwing'}</button></div>`);
   on(s,'[data-o]',b=>{const k=b.dataset.o;o[k]=!o[k];b.setAttribute('aria-checked',o[k]);snd.setOpt(o);snd.play('click');store();});
   on(s,'[data-a=close]',closeMenu);on(s,'[data-a=stop]',()=>{paused=false;screen='fly';finish();});on(s,'[data-a=save]',codeSheet);
   on(s,'[data-a=wipe]',()=>{const q=sheet(`<div class="head"><h2>Erase everything?</h2></div><div class="body"><p>Your ${save.cards.length} postcards, upgrades and ${E.kr(save.kr)} kr will be gone. This cannot be undone.</p></div><div class="foot"><button class="btn red" data-a="keep">Keep playing</button><button class="btn" data-a="yes">Erase my save</button></div>`);on(q,'[data-a=keep]',closeMenu);on(q,'[data-a=yes]',()=>{const op=save.opt;save=E.newSave();save.opt=op;store();paused=false;reset();});}); }

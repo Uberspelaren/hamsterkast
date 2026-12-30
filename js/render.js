@@ -5,7 +5,7 @@ import THING from './art/things.js';
 import PROPS from './art/props.js';
 import SWE from './art/sweden.js'; import EUR from './art/europe.js'; import AFR from './art/africa.js';
 import {LANDMARKS,SIGNS,THINGS} from './data.js';
-import {backFx,chargeFx,blast,meter} from './art/power.js';
+import {backFx,chargeFx,blast,meter,jet,rush} from './art/power.js';
 import {sprite,emboss,crush,still,pxSize,groundTile} from './pixel.js';
 import {BIOMES,palette,css,mix,hill,biomeIndex} from './world.js';
 export const LMART={...SWE,...EUR,...AFR};
@@ -20,6 +20,7 @@ export class View{
   // every launcher fills a good part of the screen, and later ones fill more
   fit(id,tier){const A=LAUNCH[id],fw=(this.port?.54:.30)+(this.port?.24:.10)*tier/17;return Math.min(2.6,fw*this.W/A.w/this.z0,this.gy*.58/A.h/this.z0);}
   fire(angle,tier,smash){this.fx.push({t:0,T:smash?.75:.5,angle,tier,smash,x:null});}
+  thump(r,lv){this.fx.push({t:0,T:.38,angle:Math.atan2(r.vy,r.vx),tier:Math.min(17,lv*2),mini:1,x:null});this.squash=-.5;}
   resize(){ const w=innerWidth,h=innerHeight,ps=pxSize(w,h),d=1/ps;if(w===this.W&&h===this.H)return;this.W=w;this.H=h;this.d=d;const cw=Math.ceil(w*d),chh=Math.ceil(h*d);for(const q of[this.cv,this.low]){q.width=cw;q.height=chh;}this.cv.style.width=cw*ps+'px';this.cv.style.height=chh*ps+'px';this.c.imageSmoothingEnabled=false;
     this.port=h>w;this.z0=this.port?w/23:Math.min(w/42,h/22);this.hx0=w*(this.port?.3:.28);this.hxa=w*(this.port?.42:.34);this.hxc=this.hxa;this.gy=Math.round(h*(this.port?.74:.8));this.z=this.z0;this.rm.clear();this.pm={};this.gt={}; }
   // props and landmarks become pixel sprites at a few fixed sizes
@@ -40,8 +41,8 @@ export class View{
     const v=Math.hypot(r.vx,r.vy),yy=Math.max(0,r.y),tz=flying||r.mode==='end'?this.z0/(1+Math.min(1.7,Math.max(0,v-18)/105+yy/260)):this.z0;
     this.z+=(tz-this.z)*Math.min(1,dt*(tz<this.z?3.2:1.6)); const z=this.z,cap=H*(this.port?.36:.40),gy=this.gy;
     const rawY=gy-yy*z,hy=rawY>cap?rawY:cap; let zg=z;if(rawY<cap)zg=z*Math.max(.3,Math.sqrt((gy-cap)/(yy*z)));
-    const aiming=!flying&&r.mode!=='end',st0=r.st;this.hxc+=((aiming?this.hxa:this.hx0)-this.hxc)*Math.min(1,dt*(aiming?30:2.2));const hx=this.hxc,X=r.x;r.ahead=(W-hx)/z+6;this.hx=hx;this.hy=hy;this.zg=zg;
-    let sx=0,sy=0;if(this.shake>.01&&s.save.opt.shake){sx=(Math.random()-.5)*this.shake*14;sy=(Math.random()-.5)*this.shake*14;}this.shake*=Math.exp(-dt*7);
+    const aiming=!flying&&r.mode!=='end',st0=r.st;this.hxc+=((aiming?this.hxa:this.hx0+(r.boosting?W*(r.over?.17:.1):0))-this.hxc)*Math.min(1,dt*(aiming?30:r.boosting?5:2.2));const hx=this.hxc,X=r.x;r.ahead=(W-hx)/z+6;this.hx=hx;this.hy=hy;this.zg=zg;
+    let sx=0,sy=0;if(this.shake>.01&&s.save.opt.shake){sx=(Math.random()-.5)*this.shake*14;sy=(Math.random()-.5)*this.shake*14;}if(r.boosting&&!reducedMotion&&s.save.opt.shake)this.shake=Math.max(this.shake,r.over?.3:.16);this.shake*=Math.exp(-dt*7);
     c.setTransform(d,0,0,d,Math.round(sx*d),Math.round(sy*d));
     const P=palette(X),space=clamp((yy-130)/260,0,1),top=space<.5?mix(P.top,'#2c62a6',space*2):mix('#2c62a6','#0b1230',space*2-1),bot=mix(P.bot,mix('#3f78b8',P.bot,.3),space*.8);
     const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,css(top));g.addColorStop(1,css(bot));c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
@@ -83,16 +84,18 @@ export class View{
     // Hampus
     const st=r.st,hs=Math.max(z*1.25,17);let px=hx,py=hy-hs*.8,rot=0,pose='fly';
     if(held){px=lx+held.x*L;py=gy+held.y*L;rot=held.rot||0;pose=s.phase==='fire'?'scared':s.phase==='power'?(s.power>.7?'scared':'idle'):'idle';}
-    else if(r.mode==='fly'){rot=-Math.atan2(r.vy,r.vx);if(st.glider==='none'&&!r.boosting&&!r.dive&&r.st.v<60)rot=this.spin=(this.spin||0)+dt*Math.min(9,v*.35);else this.spin=0;pose=r.dive?'dive':s.scare>0?'scared':v>120?'happy':'fly';}
+    else if(r.mode==='fly'){rot=-Math.atan2(r.vy,r.vx);if(st.glider==='none'&&!r.boosting&&!r.dive&&!r.climb&&r.st.v<60)rot=this.spin=(this.spin||0)+dt*Math.min(9,v*.35);else this.spin=0;pose=r.dive?'dive':s.scare>0?'scared':v>120?'happy':'fly';}
     else if(r.mode==='roll'){this.spin=(this.spin||0)+r.vx*dt*.7;rot=this.spin;pose='dizzy';}
     else if(r.mode==='end')pose=s.happy?'happy':'dizzy';
     const helmet=st.tier>=13?3:st.tier>=6?2:st.tier>=2?1:0;
     this.squash*=Math.exp(-dt*9);if(held)this.hsz=L*1.12;else this.hsz+=(hs-this.hsz)*Math.min(1,dt*3.5);const hs2=this.hsz,room=hs2*(held||r.mode!=='fly'?2.3:4.4);
+    this.rush=(this.rush||0)+((r.boosting?1:0)-(this.rush||0))*Math.min(1,dt*8);if(this.rush>.03&&!reducedMotion)rush(c,W,H,t,this.rush,r.over?'#ffe07a':'#ffffff');
+    if(r.boosting)jet(c,px,py,Math.atan2(r.vy,r.vx),hs2,t,s.save.booster,r.burn,r.over);
     sprite(c,d,px,py,room,room,room,room,g=>{g.scale((1+this.squash*.35)*hs2,(1-this.squash*.35)*hs2);g.rotate(rot);drawHamster(g,{t,pose,glider:held||r.mode!=='fly'||r.dive?'none':st.glider,booster:st.booster,boosting:r.boosting?1:0,ball:st.ball,helmet,blink:(t%3.7)<.12});});
     if(held&&LA.front){sprite(c,d,lx,gy,LA.w*L*.7,LA.h*L*1.1,LA.w*L*.7,L*.6,g=>{g.scale(L,L);LA.front(g,o);});}
     if(held&&s.phase==='power')chargeFx(c,px,py,st0.tier,t,ch,L*1.5);
-    this.fx=this.fx.filter(f=>(f.t+=dt)<f.T);for(const f of this.fx){if(f.x===null){f.x=X;f.y=yy;}blast(c,hx+(f.x-X)*zg,gy-f.y*zg,f.angle,f.tier,f.t/f.T,L*(2.2+f.tier*.13)*(f.smash?1.6:1),f.smash);
-      if(!reducedMotion){c.globalAlpha=Math.max(0,.45-f.t*2.4);c.fillStyle=f.smash?'#fff0b0':'#fffaf0';if(c.globalAlpha>0)c.fillRect(-20,-20,W+40,H+40);c.globalAlpha=1;}}
+    this.fx=this.fx.filter(f=>(f.t+=dt)<f.T);for(const f of this.fx){if(f.x===null){f.x=X;f.y=yy;}blast(c,hx+(f.x-X)*zg,gy-f.y*zg,f.angle,f.tier,f.t/f.T,f.mini?hs*(1.3+f.tier*.06):L*(2.2+f.tier*.13)*(f.smash?1.6:1),f.smash);
+      if(!reducedMotion&&!f.mini){c.globalAlpha=Math.max(0,.45-f.t*2.4);c.fillStyle=f.smash?'#fff0b0':'#fffaf0';if(c.globalAlpha>0)c.fillRect(-20,-20,W+40,H+40);c.globalAlpha=1;}}
     // shadow on the ground tells how high he is
     if(flying&&yy>1){c.globalAlpha=clamp(.3-yy*.0008,.08,.3);c.fillStyle=C.ink;c.beginPath();c.ellipse(hx,gy+5,Math.max(5,hs*.8*zg/z),3.5,0,0,7);c.fill();c.globalAlpha=1;}
     // particles live in world space

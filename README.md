@@ -15,7 +15,7 @@ A mobile web game: plain JavaScript modules and canvas, no build step, no depend
 | `js/engine.js` | Flight physics, no drawing |
 | `js/render.js`, `js/world.js` | Camera, scenery, biomes |
 | `js/pixel.js` | Turns the drawings into pixel art: low resolution, outlines, few colours |
-| `js/art/` | Everything drawn in code. `power.js` has launcher effects and the power meter |
+| `js/art/` | Everything drawn in code. `space.js` is all that floats high up, `power.js` has launcher effects and the power meter |
 | `js/audio.js` | Synthesised sound and music |
 
 **Changing the length or balance:** edit `js/data.js`, then

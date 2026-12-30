@@ -1,17 +1,19 @@
 import {C} from './art/kit.js';
 import {drawHamster} from './art/hamster.js';
 import LAUNCH from './art/launchers.js';
-import THING from './art/things.js';
+import EARTHLY from './art/things.js';
+import SPACEY from './art/space.js';
 import PROPS from './art/props.js';
 import SWE from './art/sweden.js'; import EUR from './art/europe.js'; import AFR from './art/africa.js';
 import {LANDMARKS,SIGNS,THINGS} from './data.js';
 import {backFx,chargeFx,blast,meter,jet,rush} from './art/power.js';
-import {sprite,emboss,crush,still,pxSize,groundTile} from './pixel.js';
+import {sprite,emboss,crush,still,pxSize,groundTile,frameOf} from './pixel.js';
 import {BIOMES,palette,css,mix,hill,biomeIndex} from './world.js';
 export const LMART={...SWE,...EUR,...AFR};
 const DISP='"Jersey 10",Impact,sans-serif';
 const hash=n=>{n=Math.imul(n^0x9E3779B9,0x85EBCA6B);n^=n>>>13;n=Math.imul(n,0xC2B2AE35);return((n^n>>>16)>>>0)/4294967296;};
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const THING={...EARTHLY,...SPACEY};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 function bake(x,y,w,h,S,fn){const m=document.createElement('canvas');m.width=Math.max(2,Math.ceil(w*S)+2);m.height=Math.max(2,Math.ceil(h*S)+2);const g=m.getContext('2d',{willReadFrequently:true});g.translate(1,1);g.scale(S,S);g.translate(-x,-y);g.save();fn(g);g.restore();g.setTransform(1,0,0,1,0,0);g.putImageData(emboss(g.getImageData(0,0,m.width,m.height),S>2.4),0,0);return{m,x:x-1/S,y:y-1/S,w:m.width/S,h:m.height/S};}
@@ -22,7 +24,7 @@ export class View{
   fire(angle,tier,smash){this.fx.push({t:0,T:smash?.75:.5,angle,tier,smash,x:null});}
   thump(r,lv){this.fx.push({t:0,T:.38,angle:Math.atan2(r.vy,r.vx),tier:Math.min(17,lv*2),mini:1,x:null});this.squash=-.5;}
   resize(){ const w=innerWidth,h=innerHeight,ps=pxSize(w,h),d=1/ps;if(w===this.W&&h===this.H)return;this.W=w;this.H=h;this.d=d;const cw=Math.ceil(w*d),chh=Math.ceil(h*d);for(const q of[this.cv,this.low]){q.width=cw;q.height=chh;}this.cv.style.width=cw*ps+'px';this.cv.style.height=chh*ps+'px';this.c.imageSmoothingEnabled=false;
-    this.port=h>w;this.z0=this.port?w/23:Math.min(w/42,h/22);this.hx0=w*(this.port?.3:.28);this.hxa=w*(this.port?.42:.34);this.hxc=this.hxa;this.gy=Math.round(h*(this.port?.74:.8));this.z=this.z0;this.rm.clear();this.pm={};this.gt={}; }
+    this.port=h>w;this.z0=this.port?w/23:Math.min(w/42,h/22);this.hx0=w*(this.port?.3:.28);this.hxa=w*(this.port?.42:.34);this.hxc=this.hxa;this.gy=Math.round(h*(this.port?.74:.8));this.z=this.z0;this.neb=null;this.rm.clear();this.pm={};this.gt={}; }
   // props and landmarks become pixel sprites at a few fixed sizes
   bucket(zg){return Math.pow(2,Math.round(Math.log2(zg*this.d)*2.5)/2.5);}
   prop(k,zg){ const P=PROPS[k];let m=this.pm[k];if(!m){const t=document.createElement('canvas');t.width=240;t.height=240;const q=t.getContext('2d',{willReadFrequently:true}),s=4;q.translate(120,220);q.scale(s,s);P.draw(q,P.h);
@@ -32,29 +34,31 @@ export class View{
   landmark(id,zg){ const A=LMART[id],S=this.bucket(zg),key=id+S.toFixed(3);let e=this.rm.get(key);if(!e){e=bake(-A.w/2-1,-A.h-1.5,A.w+2,A.h+3,S,g=>A.draw(g));if(this.rm.size>9)this.rm.delete(this.rm.keys().next().value);}else this.rm.delete(key);this.rm.set(key,e);return e; }
   tile(i){ const B=BIOMES[i];return this.gt[i]||(this.gt[i]=groundTile(mix(B.gr,B.gr,0),mix(B.gd,B.gd,0),mix(B.dirt,B.dirt,0),Math.ceil((this.H-this.gy)*this.d)+2,B.kind)); }
   // blit a baked sprite so its pixels line up with the screen's
-  put(e,x,zg){const c=this.c,d=this.d,x0=Math.round((x+e.x*zg)*d),y0=Math.round((this.gy+e.y*zg)*d),x1=Math.round((x+(e.x+e.w)*zg)*d),y1=Math.round((this.gy+(e.y+e.h)*zg)*d);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(e.m,x0,y0,x1-x0,y1-y0);c.restore();}
+  put(e,x,zg){const c=this.c,d=this.d,x0=Math.round((x+e.x*zg)*d),y0=Math.round((this.gyn+e.y*zg)*d),x1=Math.round((x+(e.x+e.w)*zg)*d),y1=Math.round((this.gyn+(e.y+e.h)*zg)*d);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(e.m,x0,y0,x1-x0,y1-y0);c.restore();}
   burst(x,y,n,col,sp=8,o={}){ if(this.parts.length>140)n=Math.ceil(n/3);for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.3+Math.random());this.parts.push({x,y,vx:Math.cos(a)*s+(o.vx||0),vy:Math.abs(Math.sin(a))*s*(o.up||1),g:o.g??18,r:(o.r||.3)*(.5+Math.random()),t:0,T:(o.T||.6)*(.6+Math.random()*.7),col:Array.isArray(col)?col[i%col.length]:col,conf:o.conf,sky:o.sky});} }
   pop(text,col=C.white,size=22){this.pops.push({text,col,size,t:0});if(this.pops.length>4)this.pops.shift();}
   // s: {run, phase, angle, power, t, dt, save, fireP}
   frame(s){
     const c=this.c,{W,H,d}=this,r=s.run,t=s.t,dt=s.dt,flying=r.mode==='fly'||r.mode==='roll';
     const v=Math.hypot(r.vx,r.vy),yy=Math.max(0,r.y),tz=flying||r.mode==='end'?this.z0/(1+Math.min(1.7,Math.max(0,v-18)/105+yy/260)):this.z0;
-    this.z+=(tz-this.z)*Math.min(1,dt*(tz<this.z?3.2:1.6)); const z=this.z,cap=H*(this.port?.36:.40),gy=this.gy;
+    this.z+=(tz-this.z)*Math.min(1,dt*(tz<this.z?3.2:1.6)); const z=this.z,cap=H*(this.port?.36:.40);let gy=this.gy;
     const rawY=gy-yy*z,hy=rawY>cap?rawY:cap; let zg=z;if(rawY<cap)zg=z*Math.max(.3,Math.sqrt((gy-cap)/(yy*z)));
     const aiming=!flying&&r.mode!=='end',st0=r.st;this.hxc+=((aiming?this.hxa:this.hx0+(r.boosting?W*(r.over?.17:.1):0))-this.hxc)*Math.min(1,dt*(aiming?30:r.boosting?5:2.2));const hx=this.hxc,X=r.x;r.ahead=(W-hx)/z+6;this.hx=hx;this.hy=hy;this.zg=zg;
     let sx=0,sy=0;if(this.shake>.01&&s.save.opt.shake){sx=(Math.random()-.5)*this.shake*14;sy=(Math.random()-.5)*this.shake*14;}if(r.boosting&&!reducedMotion&&s.save.opt.shake)this.shake=Math.max(this.shake,r.over?.3:.16);this.shake*=Math.exp(-dt*7);
     c.setTransform(d,0,0,d,Math.round(sx*d),Math.round(sy*d));
-    const P=palette(X),space=clamp((yy-130)/260,0,1),top=space<.5?mix(P.top,'#2c62a6',space*2):mix('#2c62a6','#0b1230',space*2-1),bot=mix(P.bot,mix('#3f78b8',P.bot,.3),space*.8);
-    const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,css(top));g.addColorStop(1,css(bot));c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
-    if(space>.45){c.fillStyle='#fffaf0';for(let i=0;i<70;i++){const px=((hash(i)*W*1.3-X*.04*(1+i%3))%(W+20)+W+20)%(W+20)-10,py=hash(i+99)*gy*.85;c.globalAlpha=(space*1.8-.8)*(.35+.65*hash(i+7))*(1-py/gy*.7);const q=i%9===0?2.4:1.4;c.fillRect(px,py,q,q);}c.globalAlpha=1;}
+    const P=palette(X),space=clamp((yy-90)/190,0,1),deep=clamp((yy-520)/330,0,1),far=clamp((yy-840)/160,0,1),top=mix(space<.5?mix(P.top,'#1f3f9e',space*2):mix('#1f3f9e','#070420',space*2-1),'#12021f',deep),bot=mix(mix(P.bot,space<.6?'#5a8fe0':'#231a63',clamp(space*1.1,0,1)),mix('#3b0f5c','#5a1040',far),deep);
+    // leaving Earth: the ground sinks out of the picture and turns into a planet far below
+    const orbit=clamp((yy-215)/75,0,1);gy+=orbit*orbit*(H-gy+H*.2);const ground=orbit<.98;this.gyn=gy;
+    const g=c.createLinearGradient(0,0,0,orbit>0?Math.min(gy,H):gy);g.addColorStop(0,css(top));g.addColorStop(1,css(bot));c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+    if(space>.45){this.cosmos(c,W,H,X,yy,t,space,deep,far);if(orbit>.05)this.earth(c,W,H,X,yy,t,orbit,P);}
     // sun
-    const sunR=Math.min(W,H)*.085,sunX=W*.76-X*.01%40,sunY=gy*(.24+.1*Math.sin(P.i*1.7));c.globalAlpha=.35;c.fillStyle='#fff3cf';c.beginPath();c.arc(sunX,sunY,sunR*1.35,0,7);c.fill();c.globalAlpha=1;c.fillStyle=P.i===10?'#f6643c':'#fff0c2';c.beginPath();c.arc(sunX,sunY,sunR,0,7);c.fill();
+    const sunR=Math.min(W,H)*.085,sunX=W*.76-X*.01%40,sunY=gy*(.24+.1*Math.sin(P.i*1.7));if(orbit<.9){c.globalAlpha=.35*(1-orbit);c.fillStyle='#fff3cf';c.beginPath();c.arc(sunX,sunY,sunR*1.35,0,7);c.fill();c.globalAlpha=1-orbit;c.fillStyle=P.i===10?'#f6643c':'#fff0c2';c.beginPath();c.arc(sunX,sunY,sunR,0,7);c.fill();c.globalAlpha=1;}
     // clouds drift past at the height where they live
-    c.fillStyle='#fffaf0';const cz=z*.8;for(let i=-1;i<9;i++){const cell=Math.floor(X*.5/26)+i,cx=hx+(cell*26+hash(cell)*14-X*.5)*cz,h=16+hash(cell+5)*95,cy=hy+(yy-h)*cz*.8,w=(4+hash(cell+3)*6)*cz;if(cy<-60||cy>gy-20||cx>W+w*2||cx<-w*2)continue;c.globalAlpha=.72;c.beginPath();c.ellipse(cx,cy,w,w*.26,0,0,7);c.ellipse(cx-w*.25,cy-w*.2,w*.42,w*.3,0,0,7);c.ellipse(cx+w*.25,cy-w*.13,w*.36,w*.22,0,0,7);c.fill();}c.globalAlpha=1;
+    c.fillStyle='#fffaf0';const cz=z*.8;if(yy<230)for(let i=-1;i<9;i++){const cell=Math.floor(X*.5/26)+i,cx=hx+(cell*26+hash(cell)*14-X*.5)*cz,h=16+hash(cell+5)*95,cy=hy+(yy-h)*cz*.8,w=(4+hash(cell+3)*6)*cz;if(cy<-60||cy>gy-20||cx>W+w*2||cx<-w*2)continue;c.globalAlpha=.72;c.beginPath();c.ellipse(cx,cy,w,w*.26,0,0,7);c.ellipse(cx-w*.25,cy-w*.2,w*.42,w*.3,0,0,7);c.ellipse(cx+w*.25,cy-w*.13,w*.36,w*.22,0,0,7);c.fill();}c.globalAlpha=1;
     // hills
     const hills=(par,amp,seed,col,sc,sh)=>{const hh=amp*H*.105*(.45+.55*zg/z),q=1/d,pts=[];for(let px=-10;px<=W+14;px+=sh?q*2:q*3){const u=(px-hx)/(sc*(.55+.45*zg/z))+X*par/12;pts.push(px,gy-hh*hill(u,seed,sh)-4);}
       for(const[o,m,k]of[[0,'#ffffff',.42],[q*2,'#ffffff',0],[hh*.22+q*4,'#1b1450',.13],[hh*.5+q*6,'#1b1450',.27]]){c.fillStyle=css(mix(col,m,k));c.beginPath();c.moveTo(-10,gy+2);for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],Math.min(gy+2,pts[i+1]+o));c.lineTo(W+14,gy+2);c.fill();}};
-    hills(.35,P.hf*2.1,1.3,P.far,Math.max(120,W*.2),P.sharp);
+    if(ground){hills(.35,P.hf*2.1,1.3,P.far,Math.max(120,W*.2),P.sharp);
     if(P.seaA>.02){c.globalAlpha=P.seaA;c.fillStyle='#4aa3b3';const sh=H*.035;c.fillRect(-10,gy-sh,W+20,sh+2);c.fillStyle='#d9f1ea';for(let i=0;i<7;i++){const wx=((i*173-X*2.4+Math.sin(t+i)*6)%(W+80)+W+80)%(W+80)-40;c.fillRect(wx,gy-sh*(.3+.55*hash(i)),26,1.5);}c.globalAlpha=1;}
     hills(.8,P.hm*1.35,4.2,P.mid,Math.max(80,W*.13),P.sharp*.6);
     // ground: platform tiles, each belonging to the biome it stands in
@@ -70,8 +74,10 @@ export class View{
     for(const q of SIGNS)sign(q[0],q[1],C.seaDark); if(s.save.best>8)sign(s.save.best,'Your best',C.red);
     // ground things
     for(const e of r.things){if(!e.d.g)continue;const px=hx+(e.x-X)*zg;if(px<-80||px>W+80)continue;const hh=e.hit>=0?clamp(e.hit/.7,0,1):0,q=e.d,m=zg*1.5;sprite(c,d,px,gy,q.w*.6*zg+m,q.h*zg+m*1.6,q.w*.6*zg+m,m*.5,g=>{g.scale(zg,zg);THING[e.k].draw(g,t+e.ph,hh);});}
+    }
     // sky things share the hamster's own scale
-    for(const e of r.things){if(e.d.g)continue;if(e.hit>=0&&(e.k==='coin'||e.k==='seed'||e.k==='fuel'||e.hit>.6))continue;const px=hx+(e.x-X)*z,py=hy+(yy-e.y)*z;if(px<-90||px>W+90||py<-90||py>gy+4)continue;const k=Math.max(z,9.5);const R=e.d.r*k*1.5+4;sprite(c,d,px,py,R,R*1.15,R,R*1.4,g=>{g.scale(k,k);THING[e.k].draw(g,t+e.ph,e.hit>=0?e.hit/.6:0);});}
+    for(const e of r.things){if(e.d.g)continue;if(e.hit>=0&&(e.k==='coin'||e.k==='seed'||e.k==='fuel'||e.hit>.9))continue;const px=hx+(e.x-X)*z,py=hy+(yy-e.y)*z;const k=e.d.big?z*1.3:Math.max(z,9.5),mg=90+(e.d.big?e.d.r*k:0);if(px<-mg||px>W+mg||py<-mg||py>gy+mg*.5)continue;const R=e.d.r*k*1.5+4;
+      if(e.hit<0&&(e.k==='coin'||e.k==='star')){const kk=Math.pow(1.06,Math.round(Math.log(k)/Math.log(1.06))),f=Math.floor((((t+e.ph)*3/6.2832)%1)*16),m=frameOf(e.k+f+'_'+kk.toFixed(2),d,e.d.r*kk*1.3+3,g=>{g.scale(kk,kk);THING[e.k].draw(g,(f+.5)/16*6.2832/3,0);});c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(m,Math.round(px*d-m.width/2),Math.round(py*d-m.height/2));c.restore();continue;}sprite(c,d,px,py,R,R*1.15,R,R*1.4,g=>{g.scale(k,k);THING[e.k].draw(g,t+e.ph,e.hit>=0?e.hit/.6:0);});}
     // launcher, on a darkened stage so nothing competes with it
     const LA=LAUNCH[r.st.launcher],lk=this.fit(r.st.launcher,st0.tier),L=zg*lk,ch=s.phase==='power'?s.power:s.phase==='fire'?1-s.fireP:0,lv=s.save.launchers[r.st.launcher]||0;
     const o={t,phase:s.phase==='fire'?'fire':s.phase==='power'?'charge':'idle',p:s.phase==='fire'?s.fireP:s.phase==='power'?s.power:0,angle:s.angle};if(flying||r.mode==='end'){o.phase='fire';o.p=1;}
@@ -87,9 +93,13 @@ export class View{
     else if(r.mode==='fly'){rot=-Math.atan2(r.vy,r.vx);if(st.glider==='none'&&!r.boosting&&!r.dive&&!r.climb&&r.st.v<60)rot=this.spin=(this.spin||0)+dt*Math.min(9,v*.35);else this.spin=0;pose=r.dive?'dive':s.scare>0?'scared':v>120?'happy':'fly';}
     else if(r.mode==='roll'){this.spin=(this.spin||0)+r.vx*dt*.7;rot=this.spin;pose='dizzy';}
     else if(r.mode==='end')pose=s.happy?'happy':'dizzy';
-    const helmet=st.tier>=13?3:st.tier>=6?2:st.tier>=2?1:0;
+    const helmet=yy>225||r.ride>0||st.tier>=13?3:st.tier>=6?2:st.tier>=2?1:0;
     this.squash*=Math.exp(-dt*9);if(held)this.hsz=L*1.12;else this.hsz+=(hs-this.hsz)*Math.min(1,dt*3.5);const hs2=this.hsz,room=hs2*(held||r.mode!=='fly'?2.3:4.4);
     this.rush=(this.rush||0)+((r.boosting?1:0)-(this.rush||0))*Math.min(1,dt*8);if(this.rush>.03&&!reducedMotion)rush(c,W,H,t,this.rush,r.over?'#ffe07a':'#ffffff');
+    if(r.ride>0){jet(c,px,py+hs2*3,Math.PI/2,hs2*.8,t,5,1,1);sprite(c,d,px,py+hs2*3.4,hs2*3,hs2*7,hs2*3,hs2,g=>{g.scale(hs2*.62,hs2*.62);THING.rocket.draw(g,t,0,1);});}
+    // coming home from space he glows
+    const heat=r.vy<-32&&yy<270&&yy>20&&r.mode==='fly'?clamp((-r.vy-32)/40,0,1)*clamp((270-yy)/60,0,1)*(r.hot||this.wasUp?1:0):0;if(yy>262)this.wasUp=true;else if(yy<20)this.wasUp=false;
+    if(heat>.05){c.save();c.globalAlpha=heat;jet(c,px,py,Math.atan2(r.vy,r.vx),hs2*1.15,t,5,1,1);c.restore();}
     if(r.boosting)jet(c,px,py,Math.atan2(r.vy,r.vx),hs2,t,s.save.booster,r.burn,r.over);
     sprite(c,d,px,py,room,room,room,room,g=>{g.scale((1+this.squash*.35)*hs2,(1-this.squash*.35)*hs2);g.rotate(rot);drawHamster(g,{t,pose,glider:held||r.mode!=='fly'||r.dive?'none':st.glider,booster:st.booster,boosting:r.boosting?1:0,ball:st.ball,helmet,blink:(t%3.7)<.12});});
     if(held&&LA.front){sprite(c,d,lx,gy,LA.w*L*.7,LA.h*L*1.1,LA.w*L*.7,L*.6,g=>{g.scale(L,L);LA.front(g,o);});}
@@ -97,7 +107,7 @@ export class View{
     this.fx=this.fx.filter(f=>(f.t+=dt)<f.T);for(const f of this.fx){if(f.x===null){f.x=X;f.y=yy;}blast(c,hx+(f.x-X)*zg,gy-f.y*zg,f.angle,f.tier,f.t/f.T,f.mini?hs*(1.3+f.tier*.06):L*(2.2+f.tier*.13)*(f.smash?1.6:1),f.smash);
       if(!reducedMotion&&!f.mini){c.globalAlpha=Math.max(0,.45-f.t*2.4);c.fillStyle=f.smash?'#fff0b0':'#fffaf0';if(c.globalAlpha>0)c.fillRect(-20,-20,W+40,H+40);c.globalAlpha=1;}}
     // shadow on the ground tells how high he is
-    if(flying&&yy>1){c.globalAlpha=clamp(.3-yy*.0008,.08,.3);c.fillStyle=C.ink;c.beginPath();c.ellipse(hx,gy+5,Math.max(5,hs*.8*zg/z),3.5,0,0,7);c.fill();c.globalAlpha=1;}
+    if(flying&&yy>1&&ground){c.globalAlpha=clamp(.3-yy*.0008,.08,.3);c.fillStyle=C.ink;c.beginPath();c.ellipse(hx,gy+5,Math.max(5,hs*.8*zg/z),3.5,0,0,7);c.fill();c.globalAlpha=1;}
     // particles live in world space
     this.parts=this.parts.filter(p=>(p.t+=dt)<p.T);for(const p of this.parts){p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const qx=hx+(p.x-X)*z,qy=hy+(yy-p.y)*z;c.globalAlpha=1-p.t/p.T;c.fillStyle=p.col;const q=p.r*Math.max(z,10);if(p.conf){c.save();c.translate(qx,qy);c.rotate(p.t*9+p.r*30);c.fillRect(-q,-q*.5,q*2,q);c.restore();}else{c.beginPath();c.arc(qx,qy,q*(1-.5*p.t/p.T),0,7);c.fill();}}c.globalAlpha=1;
     // floating words
@@ -106,6 +116,20 @@ export class View{
     if(s.meter)this.drawMeter(s.meter,t,st0.tier);
     this.out.putImageData(crush(c.getImageData(0,0,this.low.width,this.low.height)),0,0);
   }
+  // stars in three depths and slow clouds of coloured gas. The gas is painted once and reused
+  cosmos(c,W,H,X,yy,t,space,deep,far){ const a=clamp(space*1.8-.8,0,1);
+    if(!this.neb)this.neb=[['#2a4bd8','#5a2ad0','#1fa0c8'],['#8a2ad8','#d83a9a','#1fb0a0'],['#ff5a6a','#ffb04a','#b03cff']].map((cols,n)=>{const m=document.createElement('canvas');m.width=128;m.height=128;const g=m.getContext('2d');
+      for(let i=0;i<26;i++){const x=hash(i+n*50)*128,y=(.5+.34*Math.sin(x/128*6.28+n))*128+(hash(i*3+n)-.5)*50,r=12+hash(i*7+n)*26,q=cols[i%3];for(const ox of[-128,0,128])for(const oy of[-128,0,128]){const k=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);k.addColorStop(0,q+'38');k.addColorStop(1,q+'00');g.fillStyle=k;g.fillRect(x+ox-r,y+oy-r,r*2,r*2);}}return m;}).map(m=>{const n=Math.ceil(Math.max(W,H*.62)*this.d),b=document.createElement('canvas');b.width=b.height=n;const g=b.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.drawImage(m,0,0,n,n);return b;});
+    const N=this.neb[0].width,cw=this.low.width,chh=this.low.height,ox=-Math.round(X*.55*this.d)%N,oy=Math.round(yy*.5*this.d)%N;c.save();c.setTransform(1,0,0,1,0,0);this.neb.forEach((m,n)=>{const q=a*[1-deep,deep*(1-far),far][n];if(q<.03)return;c.globalAlpha=q;for(let x=ox;x<cw;x+=N)for(let y=oy-N;y<chh;y+=N)if(y+N>0&&x+N>0)c.drawImage(m,x,y);});c.restore();
+    const q=1/this.d;for(let i=0;i<110;i++){const l=1+i%3,px=((hash(i)*(W+20)-X*.35*l)%(W+20)+W+20)%(W+20)-10,py=((hash(i+99)*(H+20)+yy*.6*l)%(H+20)+H+20)%(H+20)-10,tw=.55+.45*Math.sin(t*(1.5+hash(i+5)*3)+i);c.globalAlpha=a*(.3+.7*hash(i+7))*tw;c.fillStyle=['#ffffff','#bfe0ff','#ffe6b0','#ffc4ea'][i%4];
+      if(i%13===0){c.fillRect(px-q*2,py,q*5,q);c.fillRect(px,py-q*2,q,q*5);}else{const s=l===3?q*2:q;c.fillRect(px,py,s,s);}}c.globalAlpha=1; }
+  // the curved Earth below, in the colours of whatever he is flying over
+  earth(c,W,H,X,yy,t,orbit,P){ const down=clamp((yy-290)/420,0,1),R=Math.max(W,H)*(1.25-.75*down),top=H*(1.14-.36*orbit+.42*down*down),cx=W*.5,cy=top+R;if(top>H+60)return;
+    for(const[w,al]of[[46,.1],[28,.16],[14,.26],[6,.5]]){c.globalAlpha=orbit*al;c.fillStyle='#6fc4ff';c.beginPath();c.arc(cx,cy,R+w*(1-.5*down),0,7);c.fill();}
+    c.globalAlpha=orbit;c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();const g=c.createLinearGradient(0,top,0,top+R*.5);g.addColorStop(0,'#4fb4f0');g.addColorStop(.35,'#1f6fc4');g.addColorStop(1,'#0a1c5a');c.fillStyle=g;c.fillRect(0,top,W,H);
+    const blob=(i,sp,col,sx,sy,yo)=>{const w=W*2.2,px=((hash(i)*w-X*sp)%w+w)%w-W*.6,u=(px-cx)/R,py=cy-Math.sqrt(Math.max(0,1-u*u))*(R-yo);c.fillStyle=col;c.beginPath();for(let k=0;k<=10;k++){const a=k*.628,r=.75+.35*hash(i*11+k%10);c.lineTo(px+Math.cos(a)*sx*r,py+Math.sin(a)*sy*r);}c.fill();};
+    for(let i=0;i<9;i++)blob(i,.7,css(i%2?P.gr:P.gd),W*(.12+.12*hash(i+40)),H*.035,H*(.03+.1*hash(i+20)));
+    c.globalAlpha=orbit*.8;for(let i=30;i<44;i++)blob(i,.95,'#ffffff',W*(.08+.1*hash(i+3)),H*.008,H*(.012+.13*hash(i+9)));c.restore();c.globalAlpha=1; }
   aim(s,px,py){ const c=this.c,R=Math.max(96,Math.min(this.W-px-26,this.H*.3,this.port?999:150)),a=s.angle; c.save();c.translate(px,py);c.lineCap='butt';
     const arc=(w,col,a0,a1)=>{c.lineWidth=w;c.strokeStyle=col;c.beginPath();c.arc(0,0,R,a0,a1);c.stroke();};
     if(s.phase==='angle'){arc(26,C.ink,-1.45,-.04);arc(18,C.steelDark,-1.42,-.07);arc(18,C.mustard,-1.0,-.6);arc(18,C.red,-.86,-.74);for(let i=0;i<=9;i++){const q=-1.42+i*.15;c.strokeStyle=C.ink;c.lineWidth=2;c.beginPath();c.moveTo(Math.cos(q)*(R-9),Math.sin(q)*(R-9));c.lineTo(Math.cos(q)*(R+9),Math.sin(q)*(R+9));c.stroke();}}

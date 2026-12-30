@@ -26,6 +26,9 @@ const S={
   jackpot:t=>{[0,4,7,12,16,19,24,28].forEach((n,i)=>{tone(523*2**(n/12),t+i*.055,.35,{type:'square',v:.07});});hiss(t,.7,400,5000,.35);tone(80,t,.5,{type:'sine',v:.5,to:320});},
   ignite:(t,o)=>{const k=(o.b||0)/8;hiss(t,.35+k*.2,5000,300,.55,'lowpass');tone(120+40*k,t,.3,{type:'square',v:.16,to:45});tone(260,t,.35,{type:'sawtooth',v:.12,to:900+700*k});tone(60,t,.4,{type:'sine',v:.6,to:30});},
   overdrive:t=>{hiss(t,.6,800,7000,.4);[0,7,12].forEach((n,i)=>tone(330*2**(n/12),t+i*.05,.4,{type:'sawtooth',v:.1,to:660*2**(n/12)}));},
+  star:(t,o)=>{const n=Math.min(o.n||0,60)%15,f=1047*2**((P[n%5]+12*Math.floor(n/5))/12);tone(f,t,.22,{type:'sine',v:.1});tone(f*2,t+.03,.3,{type:'triangle',v:.05});},
+  planet:t=>{tone(55,t,.9,{type:'sine',v:.8,to:30});hiss(t,.5,300,3000,.35);[0,7,12,16,19,24].forEach((n,i)=>tone(262*2**(n/12),t+i*.05,.7,{type:'square',v:.06}));},
+  rocket:t=>{hiss(t,3.2,300,2600,.8,'lowpass');tone(45,t,3,{type:'sawtooth',v:.25,to:140});tone(220,t+.1,2.6,{type:'sine',v:.12,to:1500});},
   smash:t=>{hiss(t,.5,6000,90,.7,'lowpass');tone(70,t,.7,{type:'sine',v:.8,to:26});tone(1400,t,.5,{type:'square',v:.07,to:180});[0,7,12,19,24].forEach((n,i)=>tone(392*2**(n/12),t+.22+i*.05,.5,{type:'sawtooth',v:.07}));},
   upgrade:t=>{hiss(t,.12,3000,900,.35);tone(110,t,.25,{type:'square',v:.16,to:70});tone(220,t+.14,.4,{type:'sawtooth',v:.09,to:880});[0,4,7,12].forEach((n,i)=>tone(784*2**(n/12),t+.25+i*.05,.3,{v:.13}));},
   bad:t=>{tone(230,t,.25,{type:'sawtooth',v:.12,to:90});}, wind:t=>[0,5,9].forEach((n,i)=>tone(392*2**(n/12),t+i*.07,.25,{v:.16})),
@@ -46,6 +49,9 @@ const SONGS=[
   bass:'0.7.0.700.7.0707',dr:'k.h.s.h.k.k.s.ho',arp:[0,4,2,7],duty:.5},
  {bpm:128,root:45,sc:PHR,form:'AABA',A:{ch:[0,0,1,0],l:['7.77.7.8-7.4-2--','4.44.4.5-4.2-0--','5.55.8-7.5.8-9--','7-8-7-5-4-5-4---']},B:{ch:[3,1,5,0],l:['7--a--9-7--5--7-','8--5--7-8--9--8-','9--7--9-c--a--9-','b-9-7-8-7-4-7---']},
   bass:'0..0..7.0..70.7.',dr:'k..hk.h.s..hk.sh',arp:[0,4,7,2],duty:.125},
+ // space: slow, wide and glittering
+ {bpm:112,root:45,sc:MIN,form:'AABA',A:{ch:[0,5,3,6],l:['b-------9---7---','c-----b---9-----','a-------7---9---','8---9---b-------']},B:{ch:[5,6,0,4],l:['e---c---b-------','d---b---a-------','b---9---7---4---','6---8---b---d---']},
+  bass:'0.....0...7.....',dr:'k.....h.s..h..h.',arp:[0,4,7,9],duty:.5},
 ];
 let next=0,i=0,song=0,want=0,calm=0,echo=null,waves={};
 export function mood(k,c=0){want=k;calm=c;}

@@ -1,10 +1,10 @@
 // Pure rules: stats, prices, income. No DOM, shared with tools/balance.mjs.
-import {LANDMARKS,LAUNCHERS,LEVELS,GLIDERS,BOOSTERS,GEAR,PERKS,MISSIONS} from './data.js';
+import {LANDMARKS,LAUNCHERS,LEVELS,GLIDERS,BOOSTERS,GEAR,PERKS,MISSIONS,SPACE,SPACE_GOALS} from './data.js';
 import {COSTS} from './costs.js';
 
 export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'hand',glider:0,booster:0,own:{glider:[0],booster:[0]},goal:null,wings:1,
   gear:Object.fromEntries(GEAR.map(g=>[g.id,0])),perks:Object.fromEntries(PERKS.map(p=>[p.id,0])),
-  best:0,bestThrow:0,cards:[],life:{throws:0,coins:0,perfect:0,smash:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
+  best:0,bestThrow:0,cards:[],space:[],sg:0,life:{stars:0,cows:0,comets:0,teapots:0,holes:0,asteroids:0,planets:0,rockets:0,throws:0,coins:0,perfect:0,smash:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
   missions:[0,1,2],nextMission:3,missionsDone:0,streak:0,dry:0,time:0,finished:false,finishTime:0,
   opt:{sound:true,music:true,shake:true,speed:1},seen:{}});
 
@@ -18,8 +18,9 @@ export function kmAt(x){
   const y=(2*t3-3*t2+1)*LG[i]+(t3-2*t2+t)*h*M[i]+(-2*t3+3*t2)*LG[i+1]+(t3-t2)*h*M[i+1];
   return Math.max(0,Math.exp(y)-.18);
 }
-// height gets the same exponential treatment: 330 units up is 100 km, the edge of space
-export const altKm = y => y*Math.exp(y/57.8)/1000;
+// height gets the same exponential treatment: 260 units up is 100 km, the edge of space
+export const altKm = y => y*Math.exp(y/43.7)/1000;
+export const SKY=SPACE.map(m=>{let a=0,b=2000;for(let i=0;i<50;i++){const c=(a+b)/2;altKm(c)<m.km?a=c:b=c;}return {...m,y:a};});
 export const income = x => Math.max(1,x*.55*Math.exp(x/520));
 export const coinValue = x => Math.max(1,income(x)*.018);
 
@@ -29,7 +30,7 @@ export function stats(s){
   const g=GLIDERS[s.glider],b=BOOSTERS[s.booster],q=s.gear;
   return {launcher:L.id,tier:i,v,glider:g.id,ld:g.ld||0,vs:g.ld?g.vs+.2*Math.max(0,v-20):0,booster:b.id,thrust:b.a+.12*v*Math.min(1,s.booster/3),fuel:b.T*(1+.06*q.fuel),
     cd:.0013*Math.pow(.965,q.aero),rest:.6+.017*q.ball,fric:.79+.008*q.ball,roll:9-.5*q.ball,
-    mul:(1+.12*q.sponsor)*(1+s.cards.length*(.02+.005*s.perks.cards)),coinMul:1+.25*s.perks.coins,
+    mul:(1+.12*q.sponsor)*(1+(s.cards.length+s.space.length)*(.02+.005*s.perks.cards)),coinMul:1+.25*s.perks.coins,
     magnet:q.magnet*1.5,luck:q.luck,dry:s.dry||0,slam:q.slam,ball:q.ball,winds:s.perks.wind,refuel:.1*s.perks.refuel,
     zone:.07+.025*s.perks.aim};
 }
@@ -62,7 +63,7 @@ export function buyPerk(s,id){const p=PERKS.find(p=>p.id===id),l=s.perks[id];if(
 // Applies a finished run to the save and returns what to show on the result card.
 export function settle(s,r){
   const st=r.st,first=s.life.throws===0,rec=r.x>s.best;
-  s.life.throws++; for(const k of ['coins','golfers','moose','gulls','camels','elephants'])s.life[k]+=r.n[k]||0;
+  s.life.throws++; for(const k of ['coins','golfers','moose','gulls','camels','elephants','stars','cows','comets','teapots','holes','asteroids','planets','rockets'])s.life[k]+=r.n[k]||0;
   s.dry=r.n.lucky||r.n.jackpot?0:(s.dry||0)+1; // unlucky throws make the next one luckier
   if(r.smash)s.life.smash++;
   if(r.perfect){s.life.perfect++;s.streak++;}else s.streak=0;
@@ -73,9 +74,12 @@ export function settle(s,r){
   const done=[],vals={dist:r.x,perfect:r.perfect?1:0,coins:r.n.coins,bounces:r.n.bounces,height:r.top,helpers:r.n.helpers,air:r.airBest,slams:r.n.slams,rings:r.n.rings,streak:s.streak};
   s.missions=s.missions.map(i=>{const m=MISSIONS[i];if(!m)return -1;const v=m.t.startsWith('L_')?s.life[m.t.slice(2)]:vals[m.t];
     if(v>=m.n){s.seeds+=m.s;s.missionsDone++;done.push(i);return s.nextMission<MISSIONS.length?s.nextMission++:-1;}return i;});
+  const newSky=SKY.filter(m=>r.top>=m.y&&!s.space.includes(m.id));for(const m of newSky){s.space.push(m.id);s.seeds+=3;}
+  const sky=[];for(let g;(g=SPACE_GOALS[s.sg])&&(g.t.startsWith('L_')?s.life[g.t.slice(2)]:vals[g.t])>=g.n;s.sg++){s.seeds+=g.s;sky.push(g);}
   const won=!s.finished&&r.x>=LANDMARKS[LANDMARKS.length-1].x; if(won){s.finished=true;s.finishTime=s.time;}
-  return {dist,coins,cards,total,newCards,done,rec,first,won,seeds:r.n.seeds||0};
+  return {dist,coins,cards,total,newCards,newSky,sky,done,rec,first,won,seeds:r.n.seeds||0};
 }
 const U=['','k','M','B','T','Q'];
 export function kr(n){ n=Math.floor(n); if(n<10000)return String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0'); let i=0;while(n>=1000&&i<U.length-1){n/=1000;i++;} return (n>=100?Math.floor(n):n>=10?(Math.floor(n*10)/10):(Math.floor(n*100)/100))+U[i]; }
 export function dist(km){ if(km<1)return Math.floor(km*1000)+'\u00a0m'; if(km<10)return km.toFixed(2)+'\u00a0km'; if(km<100)return km.toFixed(1)+'\u00a0km'; return String(Math.floor(km)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0km'; }
+export function far(km){ if(km<1e6)return dist(km); const f=(v,u)=>(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+'\u00a0'+u; return km<1e9?f(km/1e6,'million km'):km<9e11?f(km/1e9,'billion km'):f(km/9.4607e12,'light years'); }

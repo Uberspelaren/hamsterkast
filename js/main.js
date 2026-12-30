@@ -1,7 +1,7 @@
-import {LANDMARKS,LAUNCHERS,LEVELS,GLIDERS,BOOSTERS,GEAR,PERKS,MISSIONS,FINISH_X} from './data.js';
+import {LANDMARKS,LAUNCHERS,LEVELS,GLIDERS,BOOSTERS,GEAR,PERKS,MISSIONS,FINISH_X,SPACE_GOALS,THINGS} from './data.js';
 import * as E from './economy.js';
 import {Run} from './engine.js';
-import {View,LMART,still,icon,launcherIcon,launcherHero,LAUNCH} from './render.js';
+import {View,LMART,THING,still,icon,launcherIcon,launcherHero,LAUNCH} from './render.js';
 import {drawHamster,drawGliderIcon,drawBoosterIcon,drawGearIcon} from './art/hamster.js';
 import {palette,css} from './world.js';
 import {C} from './art/kit.js';
@@ -10,7 +10,7 @@ import * as snd from './audio.js';
 
 const $=id=>document.getElementById(id),KEY='hamsterkast.v1';
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let save=load(),run,phase='idle',angle=.6,power=0,pt=0,fireP=0,screen='ready',paused=false,happy=false,endT=0,scare=0,lastCard=-1,smashAt=.9;
+let save=load(),run,phase='idle',angle=.6,power=0,pt=0,fireP=0,screen='ready',paused=false,happy=false,endT=0,scare=0,lastCard=-1,lastSky=0,smashAt=.9;
 function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const own=s.own;if(s.dry===undefined)s.kr=Math.round(s.kr*2.5);if(!s.wings)s.kr=Math.round(s.kr*12); // the wings and boost version pays far more and has higher prices, so savings follow
     // the bouncier version pays more and has higher prices, so savings follow
     for(const k in n)if(n[k]&&typeof n[k]==='object'&&!Array.isArray(n[k]))s[k]={...n[k],...s[k]};if(!own){const upto=n=>Array.from({length:Math.max(1,n|0)},(_,i)=>i);s.own={glider:upto(s.gliders),booster:upto(s.boosters)};} // saves from before skipping existed
@@ -18,7 +18,7 @@ function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch{}}
 const view=new View($('game'));snd.setOpt(save.opt);
 
-function reset(){ run=new Run(E.stats(save),(Date.now()^save.life.throws*7919)>>>0);phase='angle';pt=0;power=0;angle=.6;happy=false;smashAt=.74+Math.random()*.2;screen='ready';lastCard=0;view.parts=[];view.pops=[];
+function reset(){ run=new Run(E.stats(save),(Date.now()^save.life.throws*7919)>>>0);phase='angle';pt=0;power=0;angle=.6;happy=false;smashAt=.74+Math.random()*.2;screen='ready';lastCard=0;lastSky=0;view.parts=[];view.pops=[];
   meter=null;smashed=false;
   $('sheet').hidden=true;$('ready').hidden=false;$('fly').hidden=true;$('boost').hidden=true;purse();hint(); }
 let meter=null,smashed=false;const SMASH=.03;
@@ -58,12 +58,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){store();if
 addEventListener('resize',()=>view.resize());
 
 // ---------- in-flight events ----------
-const THINGNAME={trampoline:'BOING!',trolley:'WHEEE!',golfer:'FORE!',moose:'MOOSE!',epa:'EPA!',parasol:'PARASOL!',vespa:'CIAO!',bratwurst:'WURST!',dolphin:'SPLASH!',camel:'HUMP!',elephant:'TRUNK!',ostrich:'ZOOM!',penguin:'PENGUIN!',balloon:'UP!',plane:'BOARDING!',satellite:'BEEP!',ufo:'ABDUCTED!'};
-const BAD={mud:'Mud',cactus:'Ouch',lion:'Lion!',gull:'Seagull!',storm:'Zap'};
+const THINGNAME={trampoline:'BOING!',trolley:'WHEEE!',golfer:'FORE!',moose:'MOOSE!',epa:'EPA!',parasol:'PARASOL!',vespa:'CIAO!',bratwurst:'WURST!',dolphin:'SPLASH!',camel:'HUMP!',elephant:'TRUNK!',ostrich:'ZOOM!',penguin:'PENGUIN!',balloon:'UP!',plane:'BOARDING!',satellite:'BEEP!',ufo:'ABDUCTED!',stork:'SPECIAL DELIVERY!',hotair:'HOT AIR!',zeppelin:'AIR SINGAN!',weather:'BLIP!',astronaut:'HIGH FIVE!',cow:'MOOO!',cheese:'SPACE CHEESE!',comet:'COMET RIDE!',teapot:'THE TEAPOT!',iss:'DOCKED!',orbitshop:'SINGAN IN SPACE!',moon:'MOON BOUNCE!',venus:'HOT HOT HOT!',mars:'MARS BOUNCE!',jupiter:'BIG BOUNCE!',saturn:'RING TOSS!',pluto:'STILL A PLANET!',wheel:'SPIN THE GALAXY!'};
+const BAD={mud:'Mud',cactus:'Ouch',lion:'Lion!',gull:'Seagull!',storm:'Zap',asteroid:'Clonk'};
 function events(){ for(const e of run.ev){ switch(e.k){
   case'launch':snd.play('launch',{tier:run.st.tier});view.shake=reduced?0:.5+run.st.tier*.06;view.burst(run.x,run.y,14+run.st.tier*2,run.st.tier>10?[C.plasma,C.glow,C.white]:[C.white,C.sand],10+run.st.tier*2,{r:.4});if(e.smash){view.pop('PERFECT SMASH!',C.mustard,38);view.shake=reduced?0:1.6;view.burst(run.x,run.y,70,[C.mustard,C.white,C.red],26,{conf:1,r:.32,T:1.5});}else if(e.perfect){snd.play('perfect');view.pop('PERFECT!',C.mustard,34);}break;
   case'coin':snd.play('coin',{n:e.n});if(e.n%10===0)view.pop(e.n+' coins',C.mustard,20);view.burst(e.x,e.y,3,C.mustard,5,{r:.16,T:.35});break;
   case'seed':snd.play('seed');view.pop('+1 golden seed',C.mustard,22);view.burst(e.x,e.y,12,[C.mustard,C.white],9,{r:.2});break;
+  case'star':snd.play('star',{n:e.n});if(e.n%10===0)view.pop(e.n+' stars',C.mustard,20);view.burst(e.x,e.y,4,['#ffe45c',C.white],7,{r:.18,T:.4,g:3});break;
+  case'sky':snd.play(e.pay?'seed':'helper');view.pop(THINGNAME[e.thing]||'BOING!',e.pay?C.mustard:C.white,24);view.squash=.7;view.burst(e.x,e.y,14,[C.white,C.mustard,C.glow],11,{r:.22,conf:1,g:6});break;
+  case'planet':snd.play('planet');view.pop(THINGNAME[e.thing],C.mustard,36);view.squash=1;if(!reduced)view.shake=1.1;view.burst(e.x,e.y,50,[C.white,C.mustard,'#b79dff','#5fd0ff'],22,{r:.3,conf:1,T:1.3,g:4});break;
+  case'hole':snd.play('overdrive');view.pop('SLINGSHOT!',C.plasmaHot,34);if(!reduced)view.shake=1;view.burst(e.x,e.y,36,['#b03cff','#ff5fb0','#ffe9a0'],24,{r:.24,T:.9,g:0});break;
+  case'rocketseen':view.pop('A ROCKET!',C.white,28);break;
+  case'rocket':snd.play('rocket');view.pop('TO SPACE!',C.mustard,44);if(!reduced)view.shake=1.3;view.burst(e.x,.5,50,[C.white,C.steel,C.mustard],16,{r:.6,T:1.4,g:2});break;
+  case'rocketend':snd.play('ignite',{b:8});view.pop('Off you go!',C.white,26);view.burst(e.x,e.y,24,[C.red,C.white,C.mustard],14,{r:.3,conf:1});break;
   case'fuel':snd.play('fuel');view.pop('Fuel!',C.glow,20);break;
   case'ring':snd.play('ring');view.pop('Tailwind!',C.white,20);break;
   case'bounce':snd.play('bounce',{imp:e.imp});view.squash=Math.min(1,e.imp/30);if(e.imp>25&&!reduced)view.shake=Math.max(view.shake,Math.min(.6,e.imp/120));view.burst(e.x,.3,Math.min(14,3+e.imp/5),css(palette(e.x).gd),4+e.imp*.12,{r:.3});scare=0;break;
@@ -78,6 +85,9 @@ function events(){ for(const e of run.ev){ switch(e.k){
   case'wind':snd.play('wind');view.pop('Second wind!',C.glow,26);break;
   case'end':snd.play('end');endT=0;break; } } run.ev.length=0; }
 let toastT=0;
+function skyPassing(){ while(lastSky<E.SKY.length&&run.y>=E.SKY[lastSky].y){const m=E.SKY[lastSky++],fresh=!save.space.includes(m.id),t=$('toast');
+  if(!fresh&&m.id!=='space'&&m.id!=='moon')continue;t.className=fresh?'':'old';t.innerHTML=fresh?`<strong>${m.name}</strong><p>${m.say}</p>`:`<strong>${m.name}</strong>`;t.hidden=true;void t.offsetWidth;t.hidden=false;toastT=fresh?5:1.3;
+  if(fresh){snd.play('africa');if(m.id==='space')view.pop('SPACE!',C.mustard,46);view.burst(run.x,run.y+3,40,['#b79dff','#5fd0ff',C.mustard,C.white],16,{conf:1,r:.28,T:1.5,g:4});}} }
 function passing(){ // landmarks passed during this throw
   while(lastCard<LANDMARKS.length&&run.x>=LANDMARKS[lastCard].x){const l=LANDMARKS[lastCard++];if(!l.x&&save.cards.length)continue;if(!l.x)continue;const fresh=!save.cards.includes(l.id),t=$('toast');
     t.className=fresh?'':'old';t.innerHTML=fresh?`<strong>${l.name}</strong><p>${l.say}</p>`:`<strong>${l.name}</strong>`;t.hidden=true;void t.offsetWidth;t.hidden=false;toastT=fresh?(l.big?6:4):1.3;
@@ -96,17 +106,18 @@ function loop(now){ requestAnimationFrame(loop); let dt=Math.min(.05,(now-last)/
       else if(run.st.ld&&!save.seen.glide){save.seen.glide=1;$('hint').innerHTML='Pull up when he is fast<small>Let go to glide far</small>';setTimeout(()=>{$('hint').innerHTML='';},3000);}
       else if(save.life.throws===3){$('hint').innerHTML='Go for the bright zone on the meter';setTimeout(()=>{$('hint').innerHTML='';},2500);} } } }
   if(screen==='fly'&&!paused){ run.dive=[...holds.values()].some(h=>h.dive)||!!keys.ArrowDown||!!keys.s;run.climb=!run.dive&&(holds.size>0||!!keys[' ']||!!keys.ArrowUp||!!keys.w);run.boost=boostHeld||!!keys.ArrowRight||!!keys.Shift||!!keys.d;
-    acc+=sim;while(acc>=H){run.step(H);acc-=H;} events();passing();scare-=dt;
+    acc+=sim;while(acc>=H){run.step(H);acc-=H;} events();passing();skyPassing();scare-=dt;
     hudT-=dt;if(hudT<=0){hudT=.07;hud();}
     if(run.mode==='end'){endT+=dt;if(endT>.75)finish();} }
   if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
   const fly=screen==='fly'&&!paused&&run.mode!=='end';snd.flight(Math.hypot(run.vx,run.vy),fly&&run.boosting,fly);
-  const mx=run.x;snd.mood(mx<2660?0:mx<4320?1:2,screen!=='fly'&&screen!=='ready'||paused?1:0);
+  const mx=run.x;snd.mood(screen==='fly'&&run.y>250?3:mx<2660?0:mx<4320?1:2,screen!=='fly'&&screen!=='ready'||paused?1:0);
   view.frame({run,phase,angle,power,fireP,t:now/1000,dt:sim,save,scare,happy,meter,smashed}); }
 function hud(){ $('dist').textContent=E.dist(E.kmAt(Math.max(0,run.x)));
   const e=.5,ms=(E.kmAt(run.x+e)-E.kmAt(Math.max(0,run.x-e)))*1000*run.vx,kh=ms*3.6;$('speed').textContent=ms>3e6?(ms/299792458*100).toFixed(1)+'% of light speed':ms>3e4?'Mach '+E.kr(ms/343):E.kr(kh)+' km/h';
-  $('alt').textContent=(run.y>330?'Space, ':'')+E.dist(E.altKm(run.y))+' up';
+  $('alt').textContent=E.far(E.altKm(run.y))+' up';
   const nx=LANDMARKS.find((l,i)=>i&&l.x>run.x);if(nx){const p=LANDMARKS[LANDMARKS.indexOf(nx)-1];$('routeFill').style.transform=`scaleX(${(run.x-p.x)/(nx.x-p.x)})`;$('routeTxt').textContent=`${nx.name} in ${E.dist(nx.km-E.kmAt(run.x))}`;}else{$('routeFill').style.transform='';$('routeTxt').textContent='Beyond the map';}
+  if(run.y>235){const i=E.SKY.findIndex(m=>m.y>run.y),m=E.SKY[i];if(m){const a=i?E.SKY[i-1].y:200;$('routeFill').style.transform=`scaleX(${Math.max(0,(run.y-a)/(m.y-a))})`;$('routeTxt').textContent=`${m.name}, ${E.far(m.km-E.altKm(run.y))} up`;}else{$('routeFill').style.transform='';$('routeTxt').textContent='Beyond the solar system';}}
   $('fuel').style.transform=`scaleY(${run.st.fuel?Math.min(1,run.fuel/run.st.fuel):0})`;bb.classList.toggle('dry',run.fuel<=0); }
 
 // ---------- sheets ----------
@@ -119,10 +130,11 @@ function finish(){ const st=run,km=E.kmAt(st.x),res=E.settle(save,st);store();sc
   const b=anyBuy(),nx=LANDMARKS.find(l=>l.x>save.best);
   const s=sheet(`<div class="body" style="padding-top:16px">${res.rec&&!res.first?'<div class="rec">New record!</div>':''}<div class="big">${E.dist(km)}</div><p class="sub">${place(st.x)}</p>
    <table class="sum">${rows.map(r=>`<tr><td>${r[0]}</td><td>${E.kr(r[1])} kr</td></tr>`).join('')}${res.seeds?`<tr><td>Golden seeds found</td><td>${res.seeds}</td></tr>`:''}<tr class="tot"><td>Earned</td><td>${E.kr(res.total)} kr</td></tr></table>
+   ${res.newSky.map(m=>`<div class="note sky">Space postcard: ${m.name} <b>+3 golden seeds</b></div>`).join('')}${res.sky.map(g=>`<div class="note sky">Space goal: ${g.txt} <b>+${g.s} golden seed${g.s>1?'s':''}</b></div>`).join('')}
    ${res.done.map(i=>`<div class="note">Goal done: ${MISSIONS[i].txt} <b>+${MISSIONS[i].s} golden seed${MISSIONS[i].s>1?'s':''}</b></div>`).join('')}
    ${nx&&!cards.length?`<p class="sub" style="margin:10px 0 0">Next stop: ${nx.name}, ${E.dist(nx.km)} from Singan</p>`:''}${goalBar()}</div>
    <div class="foot"><button class="btn ${b?'':'red'}" data-a="again">Throw again</button><button class="btn ${b?'red':''}" data-a="shop">${b?'Buy upgrades':'Shop'}</button></div>`);
-  if(res.done.length)snd.play('seed');
+  if(res.done.length||res.newSky.length||res.sky.length)snd.play('seed');
   on(s,'[data-a=again]',reset);on(s,'[data-a=shop]',()=>shop('throw')); }
 function place(x){let l=LANDMARKS[0];for(const q of LANDMARKS)if(q.x<=x)l=q;const n=LANDMARKS[LANDMARKS.indexOf(l)+1];if(x<20)return 'Still on the Singan car park';if(!n)return 'Past the Cape, into the penguins';return x-l.x<40?`Landed at ${l.name}`:n.x-x<40?`So close to ${n.name}`:`Somewhere between ${l.name.split(',')[0]} and ${n.name}`;}
 function pips(n,m){return `<div class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>`;}
@@ -154,14 +166,17 @@ function shop(t,still){ if(t)tab=t;screen='shop';const of=E.offers(save),row=(ic
   on(s,'[data-no]',()=>snd.play('no'));
   on(s,'[data-use]',b=>{const[k,v]=b.dataset.use.split(':');save[k]=k==='launcher'?v:+v;snd.play('click');store();shop(null,true);}); }
 function album(){ screen='album';const n=save.cards.length;
-  const s=sheet(`<div class="head"><h2>Postcards</h2><b>${n} of ${LANDMARKS.length}</b></div><div class="body"><p class="sub">Every postcard adds ${(2+.5*save.perks.cards).toFixed(1).replace('.0','')}% to everything you earn.</p><div class="grid">${LANDMARKS.map(l=>save.cards.includes(l.id)?`<div class="pc"><canvas data-l="${l.id}"></canvas><b>${l.name}</b><span>${l.sub}</span></div>`:`<div class="pc no"><div>?</div><b>${E.dist(l.km)}</b><span>Not reached yet</span></div>`).join('')}</div></div><div class="foot"><button class="btn red" data-a="go">Back to throwing</button></div>`);
-  s.querySelectorAll('canvas[data-l]').forEach(cv=>postcard(cv,cv.dataset.l));on(s,'[data-a=go]',reset); }
+  const s=sheet(`<div class="head"><h2>Postcards</h2><b>${n} of ${LANDMARKS.length}</b></div><div class="body"><p class="sub">Every postcard adds ${(2+.5*save.perks.cards).toFixed(1).replace('.0','')}% to everything you earn.</p><div class="grid">${LANDMARKS.map(l=>save.cards.includes(l.id)?`<div class="pc"><canvas data-l="${l.id}"></canvas><b>${l.name}</b><span>${l.sub}</span></div>`:`<div class="pc no"><div>?</div><b>${E.dist(l.km)}</b><span>Not reached yet</span></div>`).join('')}</div><div class="sec">Space postcards, ${save.space.length} of ${E.SKY.length}</div><div class="grid">${E.SKY.map(m=>save.space.includes(m.id)?`<div class="pc"><canvas data-k="${m.id}"></canvas><b>${m.name}</b><span>${m.sub}</span></div>`:`<div class="pc no"><div>?</div><b>${E.far(m.km)} up</b><span>Not reached yet</span></div>`).join('')}</div></div><div class="foot"><button class="btn red" data-a="go">Back to throwing</button></div>`);
+  s.querySelectorAll('canvas[data-l]').forEach(cv=>postcard(cv,cv.dataset.l));s.querySelectorAll('canvas[data-k]').forEach(cv=>spacecard(cv,cv.dataset.k));on(s,'[data-a=go]',reset); }
+function spacecard(cv,id){const W=132,H=99;cv.width=W;cv.height=H;const c=cv.getContext('2d',{willReadFrequently:true}),i=E.SKY.findIndex(m=>m.id===id),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070420');g.addColorStop(1,i>6?'#7a1a5a':i>3?'#4a1a7a':'#1f3f9e');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let k=0;k<46;k++){c.fillStyle=['#ffffff','#bfe0ff','#ffe6b0'][k%3];c.fillRect((k*53.7+i*17)%W,(k*31.3+i*29)%H,k%9?1:2,k%9?1:2);}const k=id==='space'?'astronaut':id,r=THINGS[k].r*(k==='saturn'?1.55:k==='iss'?1.25:1.2),q=40/r;sprite(c,1,W/2,H/2+3,64,48,64,46,g=>{g.scale(q,q);THING[k].draw(g,1.2,0);});still(cv,false);}
 function postcard(cv,id){const l=LANDMARKS.find(l=>l.id===id),A=LMART[id],W=132,H=99;cv.width=W;cv.height=H;const c=cv.getContext('2d',{willReadFrequently:true}),p=palette(l.x),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,css(p.top));g.addColorStop(1,css(p.bot));c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#fff0c2';c.beginPath();c.arc(103,23,10,0,7);c.fill();
   c.fillStyle=css(p.gr);c.fillRect(0,85,W,20);const k=Math.min(W*1.02/A.w,81/A.h);sprite(c,1,W/2,86,W/2+2,86,W/2+2,14,g=>{g.scale(k,k);A.draw(g);if(A.live)A.live(g,1.2);});still(cv,false);}
 function goals(){ screen='goals';const st=save.life;
   const s=sheet(`<div class="head"><h2>Goals</h2><span class="seeds">${save.seeds}</span></div><div class="body">${save.missions.filter(i=>i>=0).map(i=>{const m=MISSIONS[i],L=m.t.startsWith('L_');return `<div class="row"><canvas data-w="60"></canvas><div class="tx"><h3>${m.txt}</h3>${L?`<p>${Math.min(m.n,st[m.t.slice(2)])} of ${m.n} so far</p>`:''}</div><span class="lab">${m.s} golden<br>seed${m.s>1?'s':''}</span></div>`;}).join('')||'<p class="sub">Every goal is done. Hampus is very proud of you.</p>'}
+   ${SPACE_GOALS[save.sg]?`<div class="sec">Space goal</div><div class="row"><canvas data-sky="1"></canvas><div class="tx"><h3>${SPACE_GOALS[save.sg].txt}</h3>${SPACE_GOALS[save.sg].t.startsWith('L_')?`<p>${st[SPACE_GOALS[save.sg].t.slice(2)]} of ${SPACE_GOALS[save.sg].n} so far</p>`:''}</div><span class="lab">${SPACE_GOALS[save.sg].s} golden<br>seed${SPACE_GOALS[save.sg].s>1?'s':''}</span></div>`:''}
    <div class="sec">So far</div><table class="sum"><tr><td>Best throw</td><td>${E.dist(E.kmAt(save.best))}</td></tr><tr><td>Throws</td><td>${st.throws}</td></tr><tr><td>Total distance flown</td><td>${E.dist(st.km)}</td></tr><tr><td>Perfect smashes</td><td>${st.smash}</td></tr><tr><td>Goals done</td><td>${save.missionsDone} of ${MISSIONS.length}</td></tr><tr><td>Time played</td><td>${hm(save.time)}</td></tr></table></div><div class="foot"><button class="btn red" data-a="go">Back to throwing</button></div>`);
-  s.querySelectorAll('.row canvas').forEach(cv=>icon(cv,c=>drawGearIcon(c,'aim'),6.4,6.4));on(s,'[data-a=go]',reset); }
+  s.querySelectorAll('.row canvas').forEach(cv=>icon(cv,c=>cv.dataset.sky?THING.star.draw(c,.5,0):drawGearIcon(c,'aim'),cv.dataset.sky?2.8:6.4,cv.dataset.sky?2.8:6.4));on(s,'[data-a=go]',reset); }
 const hm=t=>`${Math.floor(t/3600)} h ${Math.floor(t/60)%60} min`;
 let back='ready';
 function menu(){ back=screen;paused=true;screen='menu';const fly=back==='fly',o=save.opt;$('toast').hidden=true;

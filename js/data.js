@@ -110,17 +110,17 @@ export const PERKS = [
 export const MISSIONS = [
  // t = run stat or lifetime stat, n = target, s = seed reward
  {t:'dist',n:40,s:1,txt:'Land past 40 m'},{t:'perfect',n:1,s:1,txt:'Hit a perfect throw'},{t:'coins',n:5,s:1,txt:'Grab 5 coins in one throw'},
- {t:'bounces',n:4,s:1,txt:'Bounce 4 times in one throw'},{t:'height',n:40,s:1,txt:'Climb to 80 m'},{t:'helpers',n:2,s:1,txt:'Use 2 bouncers in one throw'},
+ {t:'bounces',n:4,s:1,txt:'Bounce 4 times in one throw'},{t:'height',n:40,s:1,txt:'Climb to 100 m'},{t:'helpers',n:2,s:1,txt:'Use 2 bouncers in one throw'},
  {t:'air',n:15,s:2,txt:'Stay off the ground for 15 seconds'},{t:'L_throws',n:25,s:2,txt:'Throw Hampus 25 times'},{t:'coins',n:15,s:2,txt:'Grab 15 coins in one throw'},
- {t:'slams',n:1,s:2,txt:'Belly-flop onto a bouncer'},{t:'L_golfers',n:3,s:2,txt:'Get hit by 3 golfers'},{t:'height',n:90,s:2,txt:'Climb to 420 m'},
+ {t:'slams',n:1,s:2,txt:'Belly-flop onto a bouncer'},{t:'L_golfers',n:3,s:2,txt:'Get hit by 3 golfers'},{t:'height',n:90,s:2,txt:'Climb to 700 m'},
  {t:'helpers',n:4,s:2,txt:'Use 4 bouncers in one throw'},{t:'L_perfect',n:20,s:2,txt:'Hit 20 perfect throws'},{t:'air',n:30,s:2,txt:'Stay off the ground for 30 seconds'},
  {t:'L_moose',n:5,s:3,txt:'Bounce on 5 moose'},{t:'rings',n:3,s:2,txt:'Fly through 3 wind rings in one throw'},{t:'coins',n:35,s:3,txt:'Grab 35 coins in one throw'},
- {t:'slams',n:3,s:3,txt:'3 belly flops in one throw'},{t:'L_throws',n:100,s:3,txt:'Throw Hampus 100 times'},{t:'height',n:180,s:3,txt:'Climb to 4 km'},
+ {t:'slams',n:3,s:3,txt:'3 belly flops in one throw'},{t:'L_throws',n:100,s:3,txt:'Throw Hampus 100 times'},{t:'height',n:180,s:3,txt:'Climb to 11 km'},
  {t:'L_gulls',n:15,s:3,txt:'Bump into 15 seagulls'},{t:'air',n:50,s:3,txt:'Stay off the ground for 50 seconds'},{t:'streak',n:4,s:4,txt:'4 perfect throws in a row'},
- {t:'helpers',n:7,s:4,txt:'Use 7 bouncers in one throw'},{t:'rings',n:7,s:4,txt:'Fly through 7 wind rings in one throw'},{t:'height',n:330,s:4,txt:'Touch space, 100 km up'},
+ {t:'helpers',n:7,s:4,txt:'Use 7 bouncers in one throw'},{t:'rings',n:7,s:4,txt:'Fly through 7 wind rings in one throw'},{t:'height',n:330,s:4,txt:'Climb to 600 km, past the space station'},
  {t:'coins',n:70,s:4,txt:'Grab 70 coins in one throw'},{t:'L_perfect',n:100,s:5,txt:'Hit 100 perfect throws'},{t:'L_throws',n:250,s:5,txt:'Throw Hampus 250 times'},
  {t:'air',n:80,s:5,txt:'Stay off the ground for 80 seconds'},{t:'slams',n:6,s:5,txt:'6 belly flops in one throw'},{t:'L_camels',n:10,s:5,txt:'Bounce on 10 camels'},
- {t:'height',n:449,s:6,txt:'Climb to 1 000 km'},{t:'coins',n:120,s:6,txt:'Grab 120 coins in one throw'},{t:'L_elephants',n:10,s:6,txt:'Get thrown by 10 elephants'},
+ {t:'height',n:449,s:6,txt:'Climb to 13 000 km'},{t:'coins',n:120,s:6,txt:'Grab 120 coins in one throw'},{t:'L_elephants',n:10,s:6,txt:'Get thrown by 10 elephants'},
  {t:'helpers',n:12,s:6,txt:'Use 12 bouncers in one throw'},{t:'streak',n:8,s:8,txt:'8 perfect throws in a row'},
 ];
 // things. where: g = ground, s = sky. zone = [xmin,xmax]
@@ -132,7 +132,35 @@ export const THINGS = {
  dolphin:{g:1,w:4.4,h:3,zone:[4030,4310],up:1.1,fw:.35}, camel:{g:1,w:4.8,h:4.4,zone:[4400,5560],up:1.0,fw:.25,stat:'camels'},
  elephant:{g:1,w:6.5,h:5.2,zone:[5300,7000],up:1.0,fw:.6,stat:'elephants'}, ostrich:{g:1,w:3,h:4.2,zone:[5700,1e9],up:.5,fw:.75}, penguin:{g:1,w:2,h:2.4,zone:[6900,1e9],up:.8,fw:.3},
  mud:{g:1,w:6,h:.4,zone:[60,4000],bad:1}, cactus:{g:1,w:2.4,h:4,zone:[4420,5450],bad:1}, lion:{g:1,w:4.6,h:3,zone:[5450,7000],bad:1},
- coin:{r:.8}, seed:{r:1}, fuel:{r:1.1}, ring:{r:3}, balloon:{r:1.8}, gull:{r:1.3,bad:1}, storm:{r:3.4,bad:1}, plane:{r:3.2}, satellite:{r:2.6}, ufo:{r:2.8},
+ coin:{r:.8}, seed:{r:1}, fuel:{r:1.1}, ring:{r:3}, balloon:{r:1.8}, gull:{r:1.3,bad:1}, storm:{r:3.4,bad:1}, plane:{r:3.2}, satellite:{r:2.6,up:.7,fw:.35}, ufo:{r:2.8,up:.9,fw:.35,pay:6},
+ // up/fw = kick, pay = worth this many coins, big = drawn at true size
+ stork:{r:1.9,up:.35,pay:8}, hotair:{r:2.9,up:.85}, zeppelin:{r:3.8,up:.95,fw:.3,pay:6}, weather:{r:1.9,up:.85},
+ star:{r:1}, cheese:{r:1.5,pay:12}, astronaut:{r:2.1,up:.5,fw:.5,pay:6}, cow:{r:2.3,up:.9,fw:.3,stat:'cows'}, comet:{r:2.2,up:.4,fw:.8,stat:'comets'}, teapot:{r:2,up:.4,pay:40,stat:'teapots'}, blackhole:{r:3,up:.8,fw:.7,stat:'holes'},
+ asteroid:{r:1.9,bad:1}, rocket:{g:1,w:7,h:9,zone:[1e9,1e9]},
+ iss:{r:6.5,big:1}, orbitshop:{r:5.5,big:1,pay:25}, moon:{r:8,big:1}, venus:{r:8,big:1}, mars:{r:7.4,big:1}, jupiter:{r:11,big:1}, saturn:{r:9,big:1}, pluto:{r:6,big:1}, wheel:{r:11,big:1,pay:100},
 };
 // little signs on the first stretch, before the landmarks get dense
 export const SIGNS=[[35,'Singan parking'],[70,'The roundabout'],[105,'Football pitch'],[185,'Sheep field'],[283,'Särö station (closed 1965)']];
+
+// Stops on the way up. Real distances in km; economy.js turns them into height. Every first visit gives golden seeds.
+export const SPACE=[
+ {id:'space',km:100,name:'Space',sub:'Officially, since 100 km',say:'The sky ran out. Hampus holds his breath and gravity lets go a little.'},
+ {id:'iss',km:408,name:'The space station',sub:'Please wipe your feet',say:'Six astronauts drop their toothbrushes.'},
+ {id:'orbitshop',km:35786,name:'Singan Orbit',sub:'Open 24 hours, no gravity',say:'The highest Singan in the world. The milk is still at the back.'},
+ {id:'moon',km:384400,name:'The Moon',sub:'Not cheese. Checked.',say:'One small hop for a hamster.'},
+ {id:'venus',km:41e6,name:'Venus',sub:'Like a sauna, but rude',say:'460 degrees. Swedes ask for more steam.'},
+ {id:'mars',km:78e6,name:'Mars',sub:'Red, dusty, one careful rover',say:'The rover takes a photo. Nobody at home believes it.'},
+ {id:'jupiter',km:628e6,name:'Jupiter',sub:'Big',say:'The big red spot turns out to be ketchup.'},
+ {id:'saturn',km:1.28e9,name:'Saturn',sub:'A planet with an exercise wheel',say:'Those rings. Hampus has seen one just like it.'},
+ {id:'pluto',km:5.9e9,name:'Pluto',sub:'We still count it',say:'Pluto is happy that somebody came.'},
+ {id:'wheel',km:2.45e10,name:'The Great Wheel',sub:'Further out than Voyager 1',say:'So this is what makes the galaxy go round. A hamster wheel.'},
+];
+// one at a time, next to the ordinary goals. t as in MISSIONS
+export const SPACE_GOALS=[
+ {t:'height',n:102,s:1,txt:'Climb to 1 km'},{t:'L_rockets',n:1,s:3,txt:'Find a rocket and ride it to space'},{t:'L_stars',n:20,s:2,txt:'Catch 20 stars in space'},
+ {t:'height',n:260,s:3,txt:'Reach space, 100 km up'},{t:'L_cows',n:1,s:2,txt:'Bounce on the space cow'},{t:'L_asteroids',n:3,s:3,txt:'Smash 3 asteroids with the boost'},
+ {t:'L_planets',n:1,s:3,txt:'Bounce on something enormous in space'},{t:'height',n:586,s:4,txt:'Fly as high as the Moon'},{t:'L_comets',n:5,s:4,txt:'Hitch a ride on 5 comets'},
+ {t:'L_stars',n:200,s:4,txt:'Catch 200 stars'},{t:'L_holes',n:3,s:5,txt:'Get flung by 3 black holes'},{t:'height',n:804,s:5,txt:'Fly as high as Mars'},
+ {t:'L_planets',n:10,s:6,txt:'Bounce on 10 enormous things'},{t:'L_teapots',n:1,s:6,txt:'Find the teapot between Earth and Mars'},{t:'height',n:985,s:8,txt:'Fly as high as Pluto'},
+ {t:'height',n:1041,s:15,txt:'Reach the Great Wheel beyond the solar system'},
+];

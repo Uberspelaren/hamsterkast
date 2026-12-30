@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .sub{text-align:center;color:var(--soft);margin-bottom:8px}
 .sum{width:100%;border-collapse:collapse}.sum td{padding:5px 0;border-bottom:2px solid rgba(140,120,255,.28)}.sum td:last-child{text-align:right;color:var(--white)}
 .sum .tot td{font-size:30.5px;color:var(--mus)!important;border:0;padding-top:8px}
-.note{background:#175b2c;border:3px solid var(--ink);color:var(--white);padding:7px 12px;margin-top:8px}.note b{color:var(--mus)}
+.note{background:#175b2c;border:3px solid var(--ink);color:var(--white);padding:7px 12px;margin-top:8px}.note.sky{background:#3a1f8a}.note b{color:var(--mus)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
 .pc{background:var(--panel2);border:3px solid var(--ink);box-shadow:var(--up);padding:7px;text-align:center}
 .pc canvas{width:100%;aspect-ratio:4/3;display:block;border:2px solid var(--ink)}

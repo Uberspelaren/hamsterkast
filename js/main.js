@@ -10,7 +10,8 @@ import * as snd from './audio.js';
 const $=id=>document.getElementById(id),KEY='hamsterkast.v1';
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let save=load(),run,phase='idle',angle=.6,power=0,pt=0,fireP=0,screen='ready',paused=false,happy=false,endT=0,scare=0,lastCard=-1,comboPerfect=0;
-function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){for(const k in n)if(typeof n[k]==='object'&&!Array.isArray(n[k]))s[k]={...n[k],...s[k]};if(!LAUNCHERS.some(l=>l.id===s.launcher))s.launcher='hand';return{...n,...s};}}catch{}n.opt.shake=!reduced;return n;}
+function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const own=s.own;for(const k in n)if(n[k]&&typeof n[k]==='object'&&!Array.isArray(n[k]))s[k]={...n[k],...s[k]};if(!own){const upto=n=>Array.from({length:Math.max(1,n|0)},(_,i)=>i);s.own={glider:upto(s.gliders),booster:upto(s.boosters)};} // saves from before skipping existed
+  delete s.gliders;delete s.boosters;if(!LAUNCHERS.some(l=>l.id===s.launcher))s.launcher='hand';return{...n,...s};}}catch{}n.opt.shake=!reduced;return n;}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch{}}
 const view=new View($('game'));snd.setOpt(save.opt);
 
@@ -20,12 +21,18 @@ function reset(){ run=new Run(E.stats(save),(Date.now()^save.life.throws*7919)>>
   $('sheet').hidden=true;$('ready').hidden=false;$('fly').hidden=true;$('boost').hidden=true;$('power').hidden=true;purse();hint(); }
 let zoom=1;
 function title(){ const n=LANDMARKS.find(l=>l.x>save.best),t=$('title');t.hidden=screen!=='ready'||phase!=='angle';
-  t.innerHTML=save.life.throws?`<b>${LAUNCHERS.find(l=>l.id===save.launcher).name}</b><span>Best ${E.dist(E.kmAt(save.best))}</span>${n?`<span>Next stop ${n.name}, ${E.dist(n.km)}</span>`:''}`:'<h1>Hamsterkast</h1><span>Kullavik to Africa, one throw at a time</span>'; }
+  t.innerHTML=save.life.throws?`<b>${LAUNCHERS.find(l=>l.id===save.launcher).name}</b><span>Best ${E.dist(E.kmAt(save.best))}</span>${n?`<span>Next stop ${n.name}, ${E.dist(n.km)}</span>`:''}${goalBar()}`:'<h1>Hamsterkast</h1><span>Kullavik to Africa, one throw at a time</span>'; }
 function hint(){ title(); const n=save.life.throws;let h='';
   if(screen==='ready'){ if(phase==='angle')h=n<3?'Tap to set the angle':'';else if(phase==='power')h=n<3?'Tap again near the top':''; }
   $('hint').innerHTML=h; }
 function purse(){speedLabel();$('kr').textContent=E.kr(save.kr);$('seeds').textContent=save.seeds;$('shopBtn').querySelector('.dot').hidden=!anyBuy();}
-const anyBuy=()=>E.offers(save).some(o=>E.canBuy(save,o))||PERKS.some(p=>save.perks[p.id]<p.max&&save.seeds>=p.cost[save.perks[p.id]]);
+// what the player is saving for, if anything
+const goalOffer=()=>save.goal?E.offers(save).find(o=>E.sameOffer(o,save.goal)):null;
+const offerName=o=>o.k==='launcher'?LAUNCHERS[o.i].name:o.k==='level'?LAUNCHERS[o.i].up:o.k==='glider'?GLIDERS[o.i].name:o.k==='booster'?BOOSTERS[o.i].name:GEAR.find(g=>g.id===o.id).name;
+function goalBar(){const g=goalOffer();if(!g)return'';const p=Math.min(1,save.kr/g.cost);return `<div class="goalbar"><i style="transform:scaleX(${p})"></i><b>${p>=1?`You can afford: ${offerName(g)}`:`${offerName(g)}: ${E.kr(save.kr)} of ${E.kr(g.cost)} kr`}</b></div>`;}
+// while saving for something, only that one lights up the shop
+const kronorBuy=()=>{const g=goalOffer();return g?E.canBuy(save,g):E.offers(save).some(o=>!o.low&&E.canBuy(save,o));};
+const anyBuy=()=>kronorBuy()||PERKS.some(p=>save.perks[p.id]<p.max&&save.seeds>=p.cost[save.perks[p.id]]);
 
 // ---------- input ----------
 let holds=new Set();
@@ -104,34 +111,36 @@ function finish(){ const st=run,km=E.kmAt(st.x),res=E.settle(save,st);store();sc
   const s=sheet(`<div class="body" style="padding-top:16px">${res.rec&&!res.first?'<div class="rec">New record!</div>':''}<div class="big">${E.dist(km)}</div><p class="sub">${place(st.x)}</p>
    <table class="sum">${rows.map(r=>`<tr><td>${r[0]}</td><td>${E.kr(r[1])} kr</td></tr>`).join('')}${res.seeds?`<tr><td>Golden seeds found</td><td>${res.seeds}</td></tr>`:''}<tr class="tot"><td>Earned</td><td>${E.kr(res.total)} kr</td></tr></table>
    ${res.done.map(i=>`<div class="note">Goal done: ${MISSIONS[i].txt} <b>+${MISSIONS[i].s} golden seed${MISSIONS[i].s>1?'s':''}</b></div>`).join('')}
-   ${nx&&!cards.length?`<p class="sub" style="margin:10px 0 0">Next stop: ${nx.name}, ${E.dist(nx.km)} from Singan</p>`:''}</div>
+   ${nx&&!cards.length?`<p class="sub" style="margin:10px 0 0">Next stop: ${nx.name}, ${E.dist(nx.km)} from Singan</p>`:''}${goalBar()}</div>
    <div class="foot"><button class="btn ${b?'':'red'}" data-a="again">Throw again</button><button class="btn ${b?'red':''}" data-a="shop">${b?'Buy upgrades':'Shop'}</button></div>`);
   if(res.done.length)snd.play('seed');
   on(s,'[data-a=again]',reset);on(s,'[data-a=shop]',()=>shop('throw')); }
 function place(x){let l=LANDMARKS[0];for(const q of LANDMARKS)if(q.x<=x)l=q;const n=LANDMARKS[LANDMARKS.indexOf(l)+1];if(x<20)return 'Still on the Singan car park';if(!n)return 'Past the Cape, into the penguins';return x-l.x<40?`Landed at ${l.name}`:n.x-x<40?`So close to ${n.name}`:`Somewhere between ${l.name.split(',')[0]} and ${n.name}`;}
 function pips(n,m){return `<div class="pips">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>`;}
-const nameOf=id=>LANDMARKS.find(l=>l.id===id).name;
-function price(o){ if(!E.reached(save,o.need))return `<button class="buy off" data-no="Reach ${nameOf(o.need)} first"><small>Reach</small>${nameOf(o.need)}</button>`;const ok=save.kr>=o.cost;return `<button class="buy ${ok?'':'off'}" data-buy='${JSON.stringify(o)}'>${E.kr(o.cost)} kr</button>`; }
+function price(o){ if(!o)return '';const ok=save.kr>=o.cost,g=E.sameOffer(save.goal,o);return ok?`<button class="buy" data-buy='${JSON.stringify(o)}'>${E.kr(o.cost)} kr</button>`
+  :`<button class="buy off${g?' goal':''}" data-goal='${JSON.stringify(o)}' aria-pressed="${g}">${E.kr(o.cost)} kr<small>${g?'Saving':'Save for it'}</small></button>`; }
 let tab='throw';
 function shop(t,still){ if(t)tab=t;screen='shop';const of=E.offers(save),row=(ic,h,p,btn,extra='')=>`<div class="row"><canvas data-i="${ic}" data-w="60"></canvas><div class="tx"><h3>${h}</h3><p>${p}</p>${extra}</div>${btn||''}</div>`;let b='';
-  if(tab==='throw'){ const i=LAUNCHERS.findIndex(l=>l.id===save.launcher),L=LAUNCHERS[i],lv=save.launchers[L.id],up=of.find(o=>o.k==='level'),nx=of.find(o=>o.k==='launcher');
-    b+=`<div class="sec">Your launcher</div>`+row('L:'+L.id,L.name,L.txt,up?price(up):'<span class="lab">Maxed</span>',`<div class="lab">${L.up}</div>`+pips(lv,LEVELS));
-    if(nx){const N=LAUNCHERS[nx.i];b+=`<div class="sec">Next launcher</div>`+row('L:'+N.id,N.name,N.txt,price(nx),`<div class="lab">${Math.round((N.v/E.stats({...save,perks:{...save.perks,tail:0}}).v-1)*100)}% more power</div>`);
-      const f=LAUNCHERS[nx.i+1];if(f)b+=row('L:'+f.id,f.name,'Buy the one above first.','');}
-    const own=LAUNCHERS.filter(l=>save.launchers[l.id]!==undefined&&l.id!==save.launcher);if(own.length)b+=`<div class="sec">Retired</div>`+own.reverse().map(l=>row('L:'+l.id,l.name,`Power ${save.launchers[l.id]} of ${LEVELS}`,`<button class="buy use" data-use="launcher:${l.id}">Use</button>`)).join(''); }
-  if(tab==='gear'){ const pick=(k,list,cur,n,ic,ttl)=>{const o=of.find(o=>o.k===k),q=list[save[k]];b+=`<div class="sec">${ttl}</div>`+row(ic+':'+q.id,q.name,q.txt,'<span class="lab">In use</span>');if(o){const N=list[o.i];b+=row(ic+':'+N.id,N.name,N.txt,price(o),k==='glider'?`<div class="lab">Glides ${N.ld} for every 1 down</div>`:`<div class="lab">Thrust ${N.a}, burns ${N.T} s</div>`);}
-      for(let j=save[k+'s']-1;j>0;j--)if(j!==save[k])b+=row(ic+':'+list[j].id,list[j].name,'Owned',`<button class="buy use" data-use="${k}:${j}">Use</button>`);};
-    b+='<div class="sec">Equipment</div>'+GEAR.map(g=>{const o=of.find(o=>o.id===g.id),l=save.gear[g.id];return row('G:'+g.id,g.name,g.txt,o?price(o):l>=g.max?'<span class="lab">Maxed</span>':'<button class="buy off" data-no="Buy a booster first"><small>Needs a</small>booster</button>',pips(l,g.max));}).join('');
-    pick('glider',GLIDERS,0,0,'W','Wings');pick('booster',BOOSTERS,0,0,'B','Booster'); }
+  const use=(k,v)=>`<button class="buy use" data-use="${k}:${v}">Use</button>`,inUse='<span class="lab">In use</span>';
+  if(tab==='throw'){ const cur=LAUNCHERS.findIndex(l=>l.id===save.launcher),L=LAUNCHERS[cur],up=of.find(o=>o.k==='level'),now=E.stats({...save,perks:{...save.perks,tail:0}}).v;
+    const line=i=>{const N=LAUNCHERS[i],own=save.launchers[N.id]!==undefined,o=of.find(o=>o.k==='launcher'&&o.i===i),d=Math.round((N.v/now-1)*100);return row('L:'+N.id,N.name,own?`Power ${save.launchers[N.id]} of ${LEVELS}`:N.txt,own?use('launcher',N.id):price(o),own||d<=0?'':`<div class="lab">${d}% more power</div>`);};
+    b+=`<div class="sec">Your launcher</div>`+row('L:'+L.id,L.name,L.txt,up?price(up):'<span class="lab">Maxed</span>',(up?`<div class="lab">Next: ${L.up}</div>`:'')+pips(save.launchers[L.id],LEVELS));
+    if(cur<LAUNCHERS.length-1)b+=`<div class="sec">Bigger launchers</div><p class="tip">Buy in any order. Too expensive? Tap the price to save for it.</p>`+LAUNCHERS.map((_,i)=>i>cur?line(i):'').join('');
+    if(cur)b+=`<div class="sec">Smaller launchers</div>`+LAUNCHERS.map((_,i)=>i<cur?line(i):'').reverse().join(''); }
+  if(tab==='gear'){
+    b+='<div class="sec">Equipment</div>'+GEAR.map(g=>{const o=of.find(o=>o.id===g.id),l=save.gear[g.id];return row('G:'+g.id,g.name,g.txt,o?price(o):l>=g.max?'<span class="lab">Maxed</span>':'<button class="buy off" data-no="1"><small>Needs a</small>booster</button>',pips(l,g.max));}).join('');
+    const all=(k,list,ic,ttl,info)=>{b+=`<div class="sec">${ttl}</div>`+list.map((q,i)=>i?row(ic+':'+q.id,q.name,q.txt,save[k]===i?inUse:save.own[k].includes(i)?use(k,i):price(of.find(o=>o.k===k&&o.i===i)),`<div class="lab">${info(q)}</div>`):'').join('');};
+    all('glider',GLIDERS,'W','Wings',q=>`Glides ${q.ld} for every 1 down`);all('booster',BOOSTERS,'B','Boosters',q=>`Thrust ${q.a}, burns ${q.T} s`); }
   if(tab==='perks')b+=`<p class="sub" style="margin:4px 0">Golden seeds come from goals and from the sky.</p>`+PERKS.map(p=>{const l=save.perks[p.id],c=p.cost[l];return row('G:'+p.id,p.name,p.txt,l>=p.max?'<span class="lab">Maxed</span>':`<button class="buy ${save.seeds>=c?'':'off'}" data-perk="${p.id}">${c}<small>golden seeds</small></button>`,pips(l,p.max));}).join('');
-  const can=k=>k==='perks'?PERKS.some(p=>save.perks[p.id]<p.max&&save.seeds>=p.cost[save.perks[p.id]]):of.some(o=>E.canBuy(save,o)&&(k==='throw')===(o.k==='launcher'||o.k==='level'));
-  const s=sheet(`<div class="head"><h2>Shop</h2><span class="kr">${E.kr(save.kr)}</span><span class="seeds">${save.seeds}</span></div>
+  const can=k=>k==='perks'?PERKS.some(p=>save.perks[p.id]<p.max&&save.seeds>=p.cost[save.perks[p.id]]):of.some(o=>!o.low&&E.canBuy(save,o)&&(!goalOffer()||E.sameOffer(o,save.goal))&&(k==='throw')===(o.k==='launcher'||o.k==='level'));
+  const s=sheet(`<div class="head"><h2>Shop</h2><span class="kr">${E.kr(save.kr)}</span><span class="seeds">${save.seeds}</span></div>${goalBar()}
    <div class="tabs" role="tablist">${[['throw','Launcher'],['gear','Gear'],['perks','Training']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${n}${can(k)&&tab!==k?'<span class="dot"></span>':''}</button>`).join('')}</div>
    <div class="body">${b}</div><div class="foot"><button class="btn red" data-a="go">Throw</button></div>`,still);
   s.querySelectorAll('canvas[data-i]').forEach(cv=>{const[k,id]=cv.dataset.i.split(':');if(k==='L')launcherIcon(cv,id);else icon(cv,c=>(k==='W'?drawGliderIcon:k==='B'?drawBoosterIcon:drawGearIcon)(c,id),6.4,6.4);});
   on(s,'[data-tab]',b=>{snd.play('click');shop(b.dataset.tab);});on(s,'[data-a=go]',reset);
   on(s,'[data-buy]',b=>{if(E.buy(save,JSON.parse(b.dataset.buy))){snd.play('buy');store();shop(null,true);}else{snd.play('no');}});
   on(s,'[data-perk]',b=>{if(E.buyPerk(save,b.dataset.perk)){snd.play('buy');store();shop(null,true);}else snd.play('no');});
+  on(s,'[data-goal]',b=>{const o=JSON.parse(b.dataset.goal);save.goal=E.sameOffer(save.goal,o)?null:o;snd.play('click');store();shop(null,true);});
   on(s,'[data-no]',()=>snd.play('no'));
   on(s,'[data-use]',b=>{const[k,v]=b.dataset.use.split(':');save[k]=k==='launcher'?v:+v;snd.play('click');store();shop(null,true);}); }
 function album(){ screen='album';const n=save.cards.length;

@@ -98,7 +98,7 @@ export class View{
 export function icon(cv,fn,w,h,oy=0){const d=Math.min(devicePixelRatio||1,2),W=+cv.dataset.w||60;cv.width=cv.height=W*d;const c=cv.getContext('2d'),s=Math.min(W*d/w,W*d/h)*.94;c.translate(W*d/2,W*d/2+oy*s);c.scale(s,s);fn(c);}
 // launchers are drawn in boxes with lots of air, so crop to what is really there
 const crops={};
-export function launcherIcon(cv,id){ const A=LAUNCH[id],S=6,t=document.createElement('canvas');t.width=t.height=40*S;const q=t.getContext('2d',{willReadFrequently:true});q.translate(20*S,32*S);q.scale(S,S);A.draw(q,{t:1,phase:'idle',p:0,angle:.7});
-  if(!crops[id]){const D=q.getImageData(0,0,240,240).data;let a=240,b=0,e=240,f=0;for(let y=0;y<240;y++)for(let x=0;x<240;x++)if(D[(y*240+x)*4+3]>90){a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,y);f=Math.max(f,y);}crops[id]=[a/S-20,e/S-32,(b-a)/S,(f-e)/S];}
+export function launcherIcon(cv,id){ const A=LAUNCH[id],S=6;if(!crops[id]){const t=document.createElement('canvas');t.width=t.height=40*S;const q=t.getContext('2d',{willReadFrequently:true});q.translate(20*S,32*S);q.scale(S,S);A.draw(q,{t:1,phase:'idle',p:0,angle:.7});
+  const D=q.getImageData(0,0,240,240).data;let a=240,b=0,e=240,f=0;for(let y=0;y<240;y++)for(let x=0;x<240;x++)if(D[(y*240+x)*4+3]>90){a=Math.min(a,x);b=Math.max(b,x);e=Math.min(e,y);f=Math.max(f,y);}crops[id]=[a/S-20,e/S-32,(b-a)/S,(f-e)/S];}
   const [x,y,w,h]=crops[id],m=Math.max(w,h);icon(cv,c=>{c.translate(-x-w/2,-y-h/2);A.draw(c,{t:1,phase:'idle',p:0,angle:.7});},m*1.08,m*1.08); }
 export {LAUNCH,THING,THINGS,drawHamster};

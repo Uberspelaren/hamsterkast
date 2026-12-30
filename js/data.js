@@ -40,53 +40,52 @@ export const LANDMARKS = [
 ];
 export const FINISH_X = 7400, AFRICA_X = 4350;
 
-// need = landmark that must have been passed before it can be bought
 export const LAUNCHERS = [
- {id:'hand',name:'Bare hand',v:16,need:null,txt:'An arm, a dream and a hamster who signed the form.',up:'Push-ups'},
- {id:'sling',name:'Slingshot',v:23,need:null,txt:'Birch fork, bicycle tube. Banned at Kullavik school.',up:'Tighter rubber'},
- {id:'trolley',name:'Shopping trolley ramp',v:34,need:null,txt:'Borrowed from Singan. One wheel wobbles.',up:'Oil the wheel'},
- {id:'catapult',name:'Midsummer catapult',v:47,need:'hamn',txt:'Used to be a maypole. The village has moved on.',up:'More frog dances'},
- {id:'golf',name:'The Long Driver',v:60,need:'saro',txt:'Särö GK would like it noted that this is not a legal club.',up:'Swing lessons'},
- {id:'trebuchet',name:'Trebuchet',v:72,need:'vallda',txt:'The superior siege engine. Counterweight: one freezer.',up:'Heavier freezer'},
- {id:'cannon',name:'Circus cannon',v:84,need:'kungsmassan',txt:'Bought at a mall clearance sale. No returns.',up:'More powder'},
- {id:'herring',name:'Surströmming cannon',v:95,need:'tjoloholm',txt:'One bulging tin. The pressure is real. So is the smell.',up:'Riper herring'},
- {id:'volvo',name:'Volvo 240 Turbo sling',v:106,need:'ringhals',txt:'A tow rope, a quarry and 1.4 million kilometres on the clock.',up:'More boost'},
- {id:'jet',name:'Carrier jet catapult',v:117,need:'varberg',txt:'Steam, steel and someone waving two small paddles.',up:'More steam'},
- {id:'coil',name:'Coilgun',v:127,need:'halmstad',txt:'Eleven kilometres of copper wire. Hampus wears a tin hat.',up:'Extra coil'},
- {id:'railgun',name:'Railgun',v:136,need:'helsingborg',txt:'Two rails, one hamster, all of the electricity in Malmö.',up:'Bigger capacitors'},
- {id:'srailgun',name:'Supersonic railgun',v:142,need:'berlin',txt:'You will hear him land before you hear him leave.',up:'Vacuum barrel'},
- {id:'fusion',name:'Fusion launcher',v:148,need:'venedig',txt:'A small sun, held in place with gaffer tape.',up:'Hotter plasma'},
- {id:'orbital',name:'Orbital sling',v:154,need:'vesuvius',txt:'A cable to space, spun like a lasso.',up:'Longer cable'},
- {id:'antimatter',name:'Antimatter cannon',v:160,need:'tunis',txt:'Do not let the hamster touch the anti-hamster.',up:'More anti'},
- {id:'wormhole',name:'Wormhole gun',v:166,need:'timbuktu',txt:'Shortens the distance by being rude to geometry.',up:'Wider hole'},
- {id:'bighand',name:'The Hand, Ascended',v:178,need:'kongo',txt:'All that technology, and it comes back to a really good arm.',up:'Cosmic push-ups'},
+ {id:'hand',name:'Bare hand',v:16,txt:'An arm, a dream and a hamster who signed the form.',up:'Push-ups'},
+ {id:'sling',name:'Slingshot',v:23,txt:'Birch fork, bicycle tube. Banned at Kullavik school.',up:'Tighter rubber'},
+ {id:'trolley',name:'Shopping trolley ramp',v:34,txt:'Borrowed from Singan. One wheel wobbles.',up:'Oil the wheel'},
+ {id:'catapult',name:'Midsummer catapult',v:47,txt:'Used to be a maypole. The village has moved on.',up:'More frog dances'},
+ {id:'golf',name:'The Long Driver',v:60,txt:'Särö GK would like it noted that this is not a legal club.',up:'Swing lessons'},
+ {id:'trebuchet',name:'Trebuchet',v:72,txt:'The superior siege engine. Counterweight: one freezer.',up:'Heavier freezer'},
+ {id:'cannon',name:'Circus cannon',v:84,txt:'Bought at a mall clearance sale. No returns.',up:'More powder'},
+ {id:'herring',name:'Surströmming cannon',v:95,txt:'One bulging tin. The pressure is real. So is the smell.',up:'Riper herring'},
+ {id:'volvo',name:'Volvo 240 Turbo sling',v:106,txt:'A tow rope, a quarry and 1.4 million kilometres on the clock.',up:'More boost'},
+ {id:'jet',name:'Carrier jet catapult',v:117,txt:'Steam, steel and someone waving two small paddles.',up:'More steam'},
+ {id:'coil',name:'Coilgun',v:127,txt:'Eleven kilometres of copper wire. Hampus wears a tin hat.',up:'Extra coil'},
+ {id:'railgun',name:'Railgun',v:136,txt:'Two rails, one hamster, all of the electricity in Malmö.',up:'Bigger capacitors'},
+ {id:'srailgun',name:'Supersonic railgun',v:142,txt:'You will hear him land before you hear him leave.',up:'Vacuum barrel'},
+ {id:'fusion',name:'Fusion launcher',v:148,txt:'A small sun, held in place with gaffer tape.',up:'Hotter plasma'},
+ {id:'orbital',name:'Orbital sling',v:154,txt:'A cable to space, spun like a lasso.',up:'Longer cable'},
+ {id:'antimatter',name:'Antimatter cannon',v:160,txt:'Do not let the hamster touch the anti-hamster.',up:'More anti'},
+ {id:'wormhole',name:'Wormhole gun',v:166,txt:'Shortens the distance by being rude to geometry.',up:'Wider hole'},
+ {id:'bighand',name:'The Hand, Ascended',v:178,txt:'All that technology, and it comes back to a really good arm.',up:'Cosmic push-ups'},
 ];
 export const LEVELS = 5; // power levels per launcher
 
 // gliders: ld = glide ratio, vs = stall speed
 export const GLIDERS = [
  {id:'none',name:'Nothing',txt:'Fur only.'},
- {id:'bag',name:'Plastic bag',ld:1.6,vs:13,need:null,txt:'From Singan, 7 kr, reusable.'},
- {id:'umbrella',name:'Umbrella',ld:1.8,vs:16,need:'hamn',txt:'Inside out within seconds, as is tradition on the west coast.'},
- {id:'kite',name:'Kite',ld:2.1,vs:19,need:'saro',txt:'Nobody is holding the other end.'},
- {id:'paper',name:'Giant paper plane',ld:2.4,vs:23,need:'kungsmassan',txt:'Folded from one unread municipal newsletter.'},
- {id:'wingsuit',name:'Wingsuit',ld:2.7,vs:27,need:'ringhals',txt:'Technically he is now a flying squirrel.'},
- {id:'hang',name:'Hang glider',ld:3,vs:32,need:'halmstad',txt:'With a cup holder.'},
- {id:'jetwing',name:'Carbon jet wing',ld:3.3,vs:37,need:'berlin',txt:'Swiss. Precise. Itchy.'},
- {id:'solar',name:'Solar sail',ld:3.6,vs:43,need:'rom',txt:'Pushed along by sunshine and optimism.'},
- {id:'aurora',name:'Aurora wings',ld:3.8,vs:50,need:'sahara',txt:'Captured northern lights. They miss Kiruna.'},
+ {id:'bag',name:'Plastic bag',ld:1.6,vs:13,txt:'From Singan, 7 kr, reusable.'},
+ {id:'umbrella',name:'Umbrella',ld:1.8,vs:16,txt:'Inside out within seconds, as is tradition on the west coast.'},
+ {id:'kite',name:'Kite',ld:2.1,vs:19,txt:'Nobody is holding the other end.'},
+ {id:'paper',name:'Giant paper plane',ld:2.4,vs:23,txt:'Folded from one unread municipal newsletter.'},
+ {id:'wingsuit',name:'Wingsuit',ld:2.7,vs:27,txt:'Technically he is now a flying squirrel.'},
+ {id:'hang',name:'Hang glider',ld:3,vs:32,txt:'With a cup holder.'},
+ {id:'jetwing',name:'Carbon jet wing',ld:3.3,vs:37,txt:'Swiss. Precise. Itchy.'},
+ {id:'solar',name:'Solar sail',ld:3.6,vs:43,txt:'Pushed along by sunshine and optimism.'},
+ {id:'aurora',name:'Aurora wings',ld:3.8,vs:50,txt:'Captured northern lights. They miss Kiruna.'},
 ];
 // boosters: a = thrust, T = seconds of fuel at tank level 0
 export const BOOSTERS = [
  {id:'none',name:'Nothing',txt:'Vigorous leg movements.'},
- {id:'soda',name:'Shaken soda bottle',a:22,T:0.5,need:null,txt:'Do not open towards face.'},
- {id:'firework',name:'New Year’s rocket',a:27,T:0.55,need:'saro',txt:'Left over from Särö. Slightly damp.'},
- {id:'leaf',name:'Leaf blower',a:32,T:0.65,need:'kungsmassan',txt:'Every neighbour’s favourite Sunday sound.'},
- {id:'jetpack',name:'Jetpack',a:37,T:0.75,need:'asa',txt:'One size fits none.'},
- {id:'epa',name:'EPA tractor engine',a:42,T:0.85,need:'halmstad',txt:'Legally limited to 30 km/h. Legally.'},
- {id:'ion',name:'Ion drive',a:48,T:0.95,need:'oresund',txt:'Blue and smug.'},
- {id:'nuclear',name:'Pocket reactor',a:54,T:1.05,need:'rom',txt:'Ringhals says they are missing one.'},
- {id:'warp',name:'Warp drive',a:60,T:1.15,need:'eljem',txt:'Space folds. Hampus does not.'},
+ {id:'soda',name:'Shaken soda bottle',a:22,T:0.5,txt:'Do not open towards face.'},
+ {id:'firework',name:'New Year’s rocket',a:27,T:0.55,txt:'Left over from Särö. Slightly damp.'},
+ {id:'leaf',name:'Leaf blower',a:32,T:0.65,txt:'Every neighbour’s favourite Sunday sound.'},
+ {id:'jetpack',name:'Jetpack',a:37,T:0.75,txt:'One size fits none.'},
+ {id:'epa',name:'EPA tractor engine',a:42,T:0.85,txt:'Legally limited to 30 km/h. Legally.'},
+ {id:'ion',name:'Ion drive',a:48,T:0.95,txt:'Blue and smug.'},
+ {id:'nuclear',name:'Pocket reactor',a:54,T:1.05,txt:'Ringhals says they are missing one.'},
+ {id:'warp',name:'Warp drive',a:60,T:1.15,txt:'Space folds. Hampus does not.'},
 ];
 // multi-level gear. fx is applied in economy.js
 export const GEAR = [

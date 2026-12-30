@@ -2,7 +2,7 @@
 import {LANDMARKS,LAUNCHERS,LEVELS,GLIDERS,BOOSTERS,GEAR,PERKS,MISSIONS} from './data.js';
 import {COSTS} from './costs.js';
 
-export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'hand',glider:0,booster:0,gliders:1,boosters:1,
+export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'hand',glider:0,booster:0,own:{glider:[0],booster:[0]},goal:null,
   gear:Object.fromEntries(GEAR.map(g=>[g.id,0])),perks:Object.fromEntries(PERKS.map(p=>[p.id,0])),
   best:0,bestThrow:0,cards:[],life:{throws:0,coins:0,perfect:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
   missions:[0,1,2],nextMission:3,missionsDone:0,streak:0,time:0,finished:false,finishTime:0,
@@ -33,27 +33,28 @@ export function stats(s){
     magnet:q.magnet*1.5,luck:q.luck,slam:q.slam,ball:q.ball,winds:s.perks.wind,refuel:.1*s.perks.refuel,
     zone:.07+.025*s.perks.aim};
 }
-export const reached = (s,id) => !id||s.cards.includes(id);
 export const costOf = { launcher:i=>COSTS.launcher[i], level:(i,l)=>COSTS.level[i][l], glider:i=>COSTS.glider[i], booster:i=>COSTS.booster[i], gear:(id,l)=>COSTS.gear[id][l] };
 
-// every kronor purchase that is possible to look at right now
+// Everything kronor can buy. Nothing is locked: any launcher, wing or booster can be bought straight away by saving up.
+// low = weaker than something already owned, so it is never recommended.
+export const topLauncher = s => LAUNCHERS.reduce((a,l,i)=>s.launchers[l.id]!==undefined?i:a,0);
 export function offers(s){
-  const o=[];
-  LAUNCHERS.forEach((L,i)=>{ if(s.launchers[L.id]===undefined){ if(i&&s.launchers[LAUNCHERS[i-1].id]!==undefined)o.push({k:'launcher',i,cost:costOf.launcher(i),need:L.need}); }
+  const o=[],top=topLauncher(s);
+  LAUNCHERS.forEach((L,i)=>{ if(s.launchers[L.id]===undefined)o.push({k:'launcher',i,cost:costOf.launcher(i),low:i<top});
     else if(L.id===s.launcher&&s.launchers[L.id]<LEVELS)o.push({k:'level',i,cost:costOf.level(i,s.launchers[L.id])}); });
-  if(s.gliders<GLIDERS.length)o.push({k:'glider',i:s.gliders,cost:costOf.glider(s.gliders),need:GLIDERS[s.gliders].need});
-  if(s.boosters<BOOSTERS.length)o.push({k:'booster',i:s.boosters,cost:costOf.booster(s.boosters),need:BOOSTERS[s.boosters].need});
-  for(const g of GEAR)if(s.gear[g.id]<g.max&&!(g.id==='fuel'&&s.boosters<2))o.push({k:'gear',id:g.id,cost:costOf.gear(g.id,s.gear[g.id])});
+  for(const [k,list] of [['glider',GLIDERS],['booster',BOOSTERS]])list.forEach((g,i)=>{if(!s.own[k].includes(i))o.push({k,i,cost:costOf[k](i),low:i<Math.max(...s.own[k])});});
+  for(const g of GEAR)if(s.gear[g.id]<g.max&&!(g.id==='fuel'&&s.own.booster.length<2))o.push({k:'gear',id:g.id,cost:costOf.gear(g.id,s.gear[g.id])});
   return o;
 }
-export const canBuy=(s,o)=>s.kr>=o.cost&&reached(s,o.need);
+export const sameOffer=(a,b)=>!!a&&!!b&&a.k===b.k&&a.i===b.i&&a.id===b.id;
+export const canBuy=(s,o)=>s.kr>=o.cost;
 export function buy(s,o,free){
   if(!free){ if(!canBuy(s,o))return false; s.kr-=o.cost; }
-  if(o.k==='launcher'){const id=LAUNCHERS[o.i].id;s.launchers[id]=0;s.launcher=id;}
+  if(sameOffer(s.goal,o))s.goal=null;
+  if(o.k==='launcher'){const id=LAUNCHERS[o.i].id;if(o.i>topLauncher(s))s.launcher=id;s.launchers[id]=0;}
   else if(o.k==='level')s.launchers[LAUNCHERS[o.i].id]++;
-  else if(o.k==='glider'){s.gliders=o.i+1;s.glider=o.i;}
-  else if(o.k==='booster'){s.boosters=o.i+1;s.booster=o.i;}
-  else s.gear[o.id]++;
+  else if(o.k==='gear')s.gear[o.id]++;
+  else{if(o.i>Math.max(...s.own[o.k]))s[o.k]=o.i;s.own[o.k].push(o.i);}
   return true;
 }
 export function buyPerk(s,id){const p=PERKS.find(p=>p.id===id),l=s.perks[id];if(l>=p.max||s.seeds<p.cost[l])return false;s.seeds-=p.cost[l];s.perks[id]++;return true;}

@@ -17,6 +17,7 @@ export function hillTexture(kind){ const n=96,m=canvas(n,n),c=m.getContext('2d')
   c.putImageData(I,0,0);return m; }
 // grass that stands in front of things. k picks the look
 export function tuft(top,shade,k,kind){ const w=22,h=14,m=canvas(w,h),c=m.getContext('2d'),dot=(x,y,col)=>{c.fillStyle=col;c.fillRect(x,y,1,1);},css=(a,f=0)=>`rgb(${a.map(v=>clip(v+f)|0)})`;
+  if(kind==='star'){for(let i=0;i<4;i++){const x=3+Math.round(hash(k,i)*15),y=3+Math.round(hash(k,i+9)*8),s=hash(k,i+4)>.5?2:1,col=i%2?'#ffffff':css(top,60);for(let j=-s;j<=s;j++){dot(x+j,y,col);dot(x,y+j,col);}dot(x,y,'#ffffff');}return m;}
   if(kind==='sand'){for(let i=0;i<5;i++)for(let j=0;j<3+hash(k,i)*4;j++)dot(8+i+Math.round((i-2)*j*.3),h-1-j,css(j>2?[222,196,110]:[150,118,58]));if(k%3===0){c.fillStyle='#fff0d0';c.fillRect(15,h-2,3,2);c.fillRect(14,h-1,5,1);}return m;}
   for(let i=0;i<11;i++){const x=3+i*1.5+hash(k,i),l=3+hash(k,i+20)*7,b=(hash(k,i+40)-.5)*.6;for(let j=0;j<l;j++)dot(Math.round(x+b*j*j*.12),h-1-j,j<1?css([26,40,40]):j>l-2?css(top,70):j>l*.5?css(top,12):css(shade));}
   const F=['#ffffff','#ff5a8a','#ffd23c','#7ab8ff','#ff8a3c'][k%5];if(k%2===0)for(const[x,y]of[[6,3+k%3],[14,5]]){dot(x,y+2,css(shade));dot(x,y+3,css(shade));c.fillStyle=F;c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3);dot(x,y,k%4?'#ffd23c':'#ff8a1e');}

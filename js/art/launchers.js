@@ -431,4 +431,5 @@ L.bighand={ w:20,h:15,
   },
   front(c,o){ const q=st(o),f=q.fire?q.f:0,L0=HA.l; at(c,HA.x,HA.y,-bigA(q),1,()=>finger(c,[L0-.2,1.55,L0+.5,3+f*.5,L0+1.45+f*.6,2.15+f*1.1],1)); }};
 
+export const H={st,at,alpha,ring,curve,star,glow,rnd,bolt,puff,wheel,xy,flash,barrel,turret,lerp,frac,clamp,easeOut,easeIn,smooth};
 export default L;

@@ -42,7 +42,9 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 @keyframes drop{from{opacity:0;transform:translateY(20px)}}
 #hint{position:fixed;left:0;right:0;bottom:calc(162px + var(--b));text-align:center;pointer-events:none;font-size:31.7px;line-height:1.1;color:var(--white);text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 4px 0 var(--ink);padding:0 20px;text-wrap:balance}
 #hint small{display:block;font-size:22px;margin-top:6px}
-#ready{position:fixed;left:calc(10px + var(--l));right:calc(10px + var(--r));bottom:calc(14px + var(--b));display:flex;gap:8px;max-width:520px;margin:auto}
+#ready{position:fixed;left:calc(10px + var(--l));right:calc(10px + var(--r));bottom:calc(14px + var(--b));display:flex;gap:8px;max-width:520px;margin:auto;flex-wrap:wrap}
+#worldBtn{flex:0 0 100%;min-height:46px}#ready .btn:not(#worldBtn){flex:1 1 0}
+.hero.tall{aspect-ratio:260/120}
 .btn{flex:1;min-height:56px;background:linear-gradient(#7f8dff,#4a4fe0 50%,#3431b8 51%,#2a2596);border:3px solid var(--ink);box-shadow:var(--up);color:var(--white);font-size:23.2px;padding:0 8px;position:relative;text-shadow:2px 2px 0 var(--ink)}
 .btn.red{background:linear-gradient(#ffe14a,#ff9d1e 50%,#f4661a 51%,#d63a12)}
 .btn:active{box-shadow:var(--down);transform:translateY(3px)}

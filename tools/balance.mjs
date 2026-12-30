@@ -1,11 +1,14 @@
 // Prices are not guessed: a simulated player walks the planned purchase order and each price is set to
 // (its income per throw) x (throws we want that step to take). Then a separate shopper plays the real rules to check total time.
 import fs from 'fs';
-import {LAUNCHERS,GLIDERS,BOOSTERS,GEAR,PERKS,LANDMARKS,LEVELS} from '../js/data.js';
+import {TIER0,LAUNCHERS,GLIDERS,BOOSTERS,GEAR,PERKS,LANDMARKS,LEVELS} from '../js/data.js';
+// GALAXY=1 prices the second world, for a player who arrives with an ordinary finished Earth save
 const HOURS=+process.env.HOURS||8, OVER=13; // seconds of aiming, result card and shopping per throw
-const file=new URL('../js/costs.js',import.meta.url);
+const file=new URL(process.env.GALAXY?'../js/costs2.js':'../js/costs.js',import.meta.url);
 if(!fs.existsSync(file))fs.writeFileSync(file,'export const COSTS={launcher:[],level:[],glider:[],booster:[],gear:{}};');
 const E=await import('../js/economy.js');
+export const arrive=s=>{for(const l of LANDMARKS)s.cards.push(l.id);s.space=['space','iss','orbitshop','moon'];s.finished=true;Object.assign(s.perks,{aim:2,wind:1,tail:3,cards:2,coins:2,refuel:1});s.seeds=20;E.travel(s);return s;};
+if(process.env.GALAXY)arrive(E.newSave());
 const {bot}=await import('./bot.mjs');
 // planned order: each purchase gets a position 0..1 in the campaign
 const plan=[];const N=LAUNCHERS.length;
@@ -20,11 +23,11 @@ const nice=n=>{const e=10**Math.max(0,Math.floor(Math.log10(n))-1);return Math.m
 const COSTS={launcher:[0],level:LAUNCHERS.map(()=>[]),glider:[0],booster:[0],gear:Object.fromEntries(GEAR.map(g=>[g.id,[]]))};
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 function perks(s){for(;;){const c=PERKS.filter(p=>s.perks[p.id]<p.max).map(p=>({p,c:p.cost[s.perks[p.id]]})).sort((a,b)=>a.c-b.c)[0];if(!c||s.seeds<c.c)return;E.buyPerk(s,c.p.id);}}
-{ const s=E.newSave();let time=0;const T=HOURS*3600,wsum=plan.reduce((a,q)=>a+.07+q.p**.8,0);const K=+process.env.K||9;
+{ let s=E.newSave();if(process.env.GALAXY){E.enter(s);arrive(s);}let time=0;const T=HOURS*3600,wsum=plan.reduce((a,q)=>a+.07+q.p**.8,0);const K=+process.env.K||9;
   plan.forEach((q,ix)=>{ const st=E.stats(s),rs=[];for(let i=0;i<K;i++)rs.push(bot(st));
     const x=med(rs.map(r=>r.x)),t=rs.reduce((a,r)=>a+r.t,0)/K+OVER,inc=rs.reduce((a,r)=>a+(E.income(r.x)+r.coinKr*st.coinMul)*st.mul,0)/K;
     const want=T*(.07+q.p**.8)/wsum,runs=Math.max(ix<4?.8:1,want/t);const w=q.o.k==='launcher'||q.o.k==='glider'||q.o.k==='booster'?1.7:.82;
-    const c=nice(inc*runs*w);time+=want;
+    const c=nice(inc*runs*w*(process.env.GALAXY?Math.min(1,.25+ix/28):1)); // a gentle start out theretime+=want;
     if(q.o.k==='level')COSTS.level[q.o.i][q.l]=c;else if(q.o.k==='gear')COSTS.gear[q.o.id][q.l]=c;else COSTS[q.o.k][q.o.i]=c;
     for(const r of rs.slice(0,Math.ceil(runs))){s.seeds+=r.n.seeds;for(const l of LANDMARKS)if(r.x>=l.x&&!s.cards.includes(l.id))s.cards.push(l.id);}
     s.seeds+=.75;perks(s);E.buy(s,q.o,true);

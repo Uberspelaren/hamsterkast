@@ -1,4 +1,5 @@
 // Hampus, his gliders, his boosters, and the shop icons.
+import {WINGS2,BOOST2} from './galaxy.js';
 import { C, poly, rect, rrect, circ, ell, line, text } from './kit.js';
 
 const F = { fur:'#eea23c', dark:'#cf7c27', light:'#f9c266', cream:'#fff1d6', creamDark:'#f0d3a4', pink:'#f39a8f', pinkDark:'#dd7168', eye:'#241a1c', mouth:'#7d2430' };
@@ -103,6 +104,7 @@ const G = {
     for(let i=0;i<5;i++){ const a=i*1.9; star(c,-1.2+cos(a)*1.25,-2.4+sin(a*1.7)*1,.1+.05*sin(t*5+i),C.white,4,.3); }
   },
 };
+Object.assign(G,WINGS2);
 const HOLD = { bag:[.42,-.85], umbrella:[.38,-.72], kite:[.4,-.8], hang:[.98,-.8], paper:[.7,-.95] };
 
 /* ---------------------------------------------------------------- boosters */
@@ -158,6 +160,7 @@ const B = {
   },
 };
 
+Object.assign(B,BOOST2);
 /* ---------------------------------------------------------------- Hampus */
 function paw(c,x,y,r=.13,a=0){ circ(c,x,y,r,F.pink); for(let i=-1;i<2;i++) circ(c,x+cos(a+i*.65)*r*.95,y+sin(a+i*.65)*r*.95,r*.42,F.pink); }
 function limb(c,x0,y0,x1,y1,w,col){ line(c,[x0,y0,x1,y1],w,col); paw(c,x1,y1,w*.42,Math.atan2(y1-y0,x1-x0)); }
@@ -302,7 +305,7 @@ export function drawGliderIcon(c,id){
     c.rotate(.35); c.scale(.92,.92); poly(c,[0,-1.5,-2.85,-1,-2.5,-.35,-1.5,1,-1.75,2.75,0,1.7,1.75,2.75,1.5,1,2.5,-.35,2.85,-1],C.tealDark); poly(c,[0,-1.5,-2.85,-1,-2.5,-.35,-1.5,1,-1.75,2.75,0,1.7],C.teal);
     poly(c,[-.4,-1,-2.55,-.62,-2.2,-.1,-.4,0],C.mustard); poly(c,[.4,-1,2.55,-.62,2.2,-.1,.4,0],C.mustardDark); rrect(c,-.55,-1.5,1.1,3,.5,C.ink); rect(c,-.08,-1,.16,2.3,C.mustard);
     circ(c,-.55,-2.4,.32,F.fur); circ(c,.55,-2.4,.32,F.fur); circ(c,0,-1.95,.85,F.fur); ell(c,-.2,-2.3,.35,.2,F.light); }
-  else { const k={bag:[1.3,0,2.35],umbrella:[1.13,0,2],kite:[1,.05,2.15],paper:[1,0,2.1],wingsuit:[1.18,.9,.3],hang:[.98,-.05,2.2],jetwing:[1.35,.45,2],solar:[.97,0,2.55],aurora:[1.15,.8,2.3]}[id]; c.scale(k[0],k[0]); c.translate(k[1],k[2]); G[id](c,.35); }
+  else { const k={bag:[1.3,0,2.35],umbrella:[1.13,0,2],kite:[1,.05,2.15],paper:[1,0,2.1],wingsuit:[1.18,.9,.3],hang:[.98,-.05,2.2],jetwing:[1.35,.45,2],solar:[.97,0,2.55],aurora:[1.15,.8,2.3]}[id]||[1.12,1.1,1.95]; c.scale(k[0],k[0]); c.translate(k[1],k[2]); G[id](c,.35); }
   c.restore();
 }
 export function drawBoosterIcon(c,id){

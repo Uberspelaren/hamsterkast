@@ -1,23 +1,24 @@
 // Flight simulation. Pure logic: feed input flags, call step(dt), read events.
-import {THINGS} from './data.js';
+import {THINGS,WORLD} from './data.js';
+import {LAYERS as GALAXY_LAYERS} from './galaxy.js';
 import {coinValue,SKY} from './economy.js';
 const HX=390; // the air gets thicker and hotter the further south he is
 export const G=22;const DA=.002,DH=.0002,GA=.3; // up in space both climbing and drifting south get slower with height
 
 export function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const GROUND=Object.entries(THINGS).filter(([,d])=>d.g);
+const ON=g=>Object.entries(THINGS).filter(([,d])=>d.g&&!!d.gal===g),GROUND=[ON(false),ON(true)];
 // what floats where: [from height, helpful things, nuisances]
 const LAYERS=[[-1e9,['balloon','balloon','stork'],['gull']],[60,['hotair','plane','balloon','stork'],['storm','gull']],[150,['zeppelin','weather','plane','hotair'],['storm']],
   [260,['satellite','astronaut','cow','ufo','cheese','cheese'],['asteroid']],[600,['comet','ufo','cow','blackhole','cheese','teapot','comet','astronaut'],['asteroid']]];
 export const SPACE_Y=260;
 // gravity fades a little above the edge of space
-export const grav=y=>G*(1-GA*Math.max(0,Math.min(1,(y-SPACE_Y)/120)));
+export const grav=y=>WORLD?G:G*(1-GA*Math.max(0,Math.min(1,(y-SPACE_Y)/120)));
 export class Run{
   constructor(st,seed=Date.now()){
     this.st=st;this.R=rng(seed);this.x=0;this.y=2;this.vx=0;this.vy=0;this.t=0;this.mode='wait';this.climb=false;this.dive=false;this.boost=false;this.burn=0;this.over=false;this.flaps=2;this.up=false;
     this.fuel=st.fuel;this.winds=st.winds;this.top=0;this.air=0;this.airBest=0;this.coinKr=0;this.boosting=false;
-    this.n={coins:0,fuel:0,seeds:0,bounces:0,helpers:0,slams:0,rings:0,gulls:0,golfers:0,moose:0,camels:0,elephants:0,lucky:0,jackpot:0,stars:0,cows:0,comets:0,teapots:0,holes:0,asteroids:0,planets:0,rockets:0};
-    this.ride=0;this.hot=false;this.met={};this.rocket=this.R()<.07+.012*Math.min(8,st.dry);
+    this.n={coins:0,fuel:0,seeds:0,bounces:0,helpers:0,slams:0,rings:0,gulls:0,golfers:0,moose:0,camels:0,elephants:0,lucky:0,jackpot:0,stars:0,cows:0,comets:0,teapots:0,holes:0,asteroids:0,planets:0,rockets:0,seals:0,aliens:0,smoose:0,robots:0,whales:0};
+    this.ride=0;this.hot=false;this.met={};this.rocket=!WORLD&&this.R()<.07+.012*Math.min(8,st.dry);
     this.ev=[];this.things=[];this.gx=14;this.sx=22;this.ahead=60;this.fillGround(80);
   }
   launch(angle,p,perfect,y=2,smash=false){ this.smash=smash;const v=this.st.v*(smash?1.35:perfect?1.1:.62+.38*p);this.perfect=perfect;this.y=y;this.vx=Math.cos(angle)*v;this.vy=Math.sin(angle)*v;this.mode='fly';this.emit('launch',{perfect,smash}); }
@@ -25,7 +26,7 @@ export class Run{
   add(k,x,y){this.things.push({k,x,y,hit:-1,d:THINGS[k],ph:this.R()*6});}
   // densest close to home, where throws are short
   fillGround(to){
-    while(this.gx<to){ const x=this.gx,list=GROUND.filter(([,d])=>x>=d.zone[0]&&x<=d.zone[1]),good=list.filter(e=>!e[1].bad),bad=list.filter(e=>e[1].bad);
+    while(this.gx<to){ const x=this.gx,list=GROUND[WORLD].filter(([,d])=>x>=d.zone[0]&&x<=d.zone[1]),good=list.filter(e=>!e[1].bad),bad=list.filter(e=>e[1].bad);
       const wantBad=this.R()<.15&&bad.length,l=wantBad?bad:good; if(l.length)this.add(l[Math.floor(this.R()*l.length)][0],x,0);
       this.gx+=(34+this.R()*34)*Math.min(.85,.44+x*.00013)/(1+.1*this.st.luck); }
   }
@@ -33,7 +34,7 @@ export class Run{
     const st=this.st,R=this.R;
     while(this.sx<this.x+this.ahead){ const X=Math.max(this.sx,this.x+this.ahead*.8),T=(X-this.x)/Math.max(8,this.vx);
       const glide=st.ld&&this.vy<st.vs*.5; let y=glide?this.y+this.vy*T*.6:this.y+this.vy*T-.5*G*T*T; y=Math.max(4,y+(R()-.5)*Math.min(30,10+this.y*.3));
-      const r=R(),hi=this.y,L=st.luck*.012,layer=LAYERS.reduce((a,l)=>hi>=l[0]?l:a),any=a=>a[Math.floor(R()*a.length)],line=hi>SPACE_Y&&R()<.6?'star':'coin';
+      const r=R(),hi=this.y,L=st.luck*.012,layer=(WORLD?GALAXY_LAYERS:LAYERS).reduce((a,l)=>hi>=l[0]?l:a),any=a=>a[Math.floor(R()*a.length)],line=(WORLD||hi>SPACE_Y)&&R()<(WORLD?.35:.6)?'star':'coin';
       // moons, planets and the space station stand right in the flight path when he is at their height
       const m=SKY.find(m=>THINGS[m.id]&&this.x>(this.met[m.id]??-1)&&Math.abs(y-m.y)<45);
       if(m&&r<.6){this.met[m.id]=this.met[m.id]===undefined?X+30:1e9;this.add(m.id,X+12,y-3);this.sx=X+44;continue;}
@@ -112,7 +113,8 @@ export class Run{
       // lift only turns the velocity, it must not add energy, so rotate instead of adding a sideways push
       const w=aN*dt/v,cw=Math.cos(w),sw=Math.sin(w),nx=this.vx*cw-this.vy*sw,ny=this.vx*sw+this.vy*cw;
       this.vx=nx-ux*drag*dt;this.vy=ny-(uy*drag+g)*dt;if(this.vx<.5)this.vx=.5;
-      if(this.vy>0&&this.y>SPACE_Y){const k=(this.y-SPACE_Y)*dt;this.vy*=1-Math.min(.9,DA*k);}if(this.y>SPACE_Y)this.vx*=1-Math.min(.9,DH*(this.y-SPACE_Y)*dt); // Earth always wants him back
+      const roof=WORLD?130:SPACE_Y; // the Milky Way pulls harder, so out there he bounces more
+      if(this.vy>0&&this.y>roof){const k=(this.y-roof)*dt;this.vy*=1-Math.min(.9,(WORLD?.006:DA)*k);}if(this.y>roof)this.vx*=1-Math.min(.9,DH*(this.y-roof)*dt); // Earth always wants him back
       this.x+=this.vx*dt;this.y+=this.vy*dt;this.air+=dt;this.top=Math.max(this.top,this.y);this.airBest=Math.max(this.airBest,this.air);
     }else{ this.vx-=st.roll*dt;this.y=0;this.x+=Math.max(0,this.vx)*dt; }
     this.fillGround(this.x+Math.max(160,this.ahead*1.6));this.fillSky();

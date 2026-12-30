@@ -1,6 +1,7 @@
 // All content tables. No DOM or canvas here: the balance simulator in tools/ imports this file too.
 // x = game-world position, km = real straight-line distance from Kullavik. Real distance grows roughly exponentially with x.
-export const LANDMARKS = [
+import * as GAL from './galaxy.js';
+const EARTH_MARKS = [
  {id:'singan',x:0,km:0,name:'Singan, Kullavik',sub:'Where it all starts',say:'Hampus has read one travel magazine at the checkout. He is going to Africa.'},
  {id:'hamn',x:135,km:.9,name:'Kullaviks hamn',sub:'Boats, ice cream, wind',say:'The harbour! Hampus has now been further than his cage.'},
  {id:'saro',x:235,km:3,name:'Särö',sub:'Old seaside resort',say:'Kings used to holiday here. Now, a hamster.'},
@@ -38,9 +39,8 @@ export const LANDMARKS = [
  {id:'kapstaden',x:6950,km:10190,name:'Kapstaden',sub:'Table Mountain',say:'So close now. He can hear the penguins.'},
  {id:'godahopp',x:7400,km:10240,name:'Godahoppsudden',sub:'The end of the throw',say:'The Cape of Good Hope. From Singan, by air.',big:true},
 ];
-export const FINISH_X = 7400, AFRICA_X = 4350;
 
-export const LAUNCHERS = [
+const EARTH_LAUNCHERS = [
  {id:'hand',name:'Bare hand',v:16,txt:'An arm, a dream and a hamster who signed the form.',up:'Push-ups'},
  {id:'sling',name:'Slingshot',v:23,txt:'Birch fork, bicycle tube. Banned at Kullavik school.',up:'Tighter rubber'},
  {id:'trolley',name:'Shopping trolley ramp',v:34,txt:'Borrowed from Singan. One wheel wobbles.',up:'Oil the wheel'},
@@ -63,7 +63,7 @@ export const LAUNCHERS = [
 export const LEVELS = 5; // power levels per launcher
 
 // gliders: ld = glide ratio, vs = stall speed
-export const GLIDERS = [
+const EARTH_GLIDERS = [
  {id:'none',name:'Nothing',txt:'Fur only.'},
  {id:'bag',name:'Plastic bag',ld:2.15,vs:13,txt:'From Singan, 7 kr, reusable.'},
  {id:'umbrella',name:'Umbrella',ld:2.3,vs:13,txt:'Inside out within seconds, as is tradition on the west coast.'},
@@ -76,7 +76,7 @@ export const GLIDERS = [
  {id:'aurora',name:'Aurora wings',ld:3.9,vs:13,txt:'Captured northern lights. They miss Kiruna.'},
 ];
 // boosters: a = thrust, T = seconds of fuel at tank level 0
-export const BOOSTERS = [
+const EARTH_BOOSTERS = [
  {id:'none',name:'Tiny legs',a:14,T:.35,txt:'Vigorous leg movements.'},
  {id:'soda',name:'Shaken soda bottle',a:30,T:0.6,txt:'Do not open towards face.'},
  {id:'firework',name:'New Year’s rocket',a:32,T:0.65,txt:'Left over from Särö. Slightly damp.'},
@@ -88,7 +88,7 @@ export const BOOSTERS = [
  {id:'warp',name:'Warp drive',a:45,T:1,txt:'Space folds. Hampus does not.'},
 ];
 // multi-level gear. fx is applied in economy.js
-export const GEAR = [
+const EARTH_GEAR = [
  {id:'ball',name:'Hamster ball',max:10,txt:'Bouncier landings, longer rolls.'},
  {id:'aero',name:'Fur wax',max:10,txt:'Less drag. Smells of coconut.'},
  {id:'fuel',name:'Cheek tanks',max:10,txt:'More booster fuel, stored in the cheeks.'},
@@ -107,7 +107,7 @@ export const PERKS = [
  {id:'refuel',name:'Snack break',max:3,cost:[8,24,50],txt:'Bouncers refill 10% of your fuel.'},
 ];
 
-export const MISSIONS = [
+const EARTH_MISSIONS = [
  // t = run stat or lifetime stat, n = target, s = seed reward
  {t:'dist',n:40,s:1,txt:'Land past 40 m'},{t:'perfect',n:1,s:1,txt:'Hit a perfect throw'},{t:'coins',n:5,s:1,txt:'Grab 5 coins in one throw'},
  {t:'bounces',n:4,s:1,txt:'Bounce 4 times in one throw'},{t:'height',n:40,s:1,txt:'Climb to 100 m'},{t:'helpers',n:2,s:1,txt:'Use 2 bouncers in one throw'},
@@ -137,13 +137,18 @@ export const THINGS = {
  stork:{r:1.9,up:.35,pay:8}, hotair:{r:2.9,up:.85}, zeppelin:{r:3.8,up:.95,fw:.3,pay:6}, weather:{r:1.9,up:.85},
  star:{r:1}, cheese:{r:1.5,pay:12}, astronaut:{r:2.1,up:.5,fw:.5,pay:6}, cow:{r:2.3,up:.9,fw:.3,stat:'cows'}, comet:{r:2.2,up:.4,fw:.8,stat:'comets'}, teapot:{r:2,up:.4,pay:40,stat:'teapots'}, blackhole:{r:3,up:.8,fw:.7,stat:'holes'},
  asteroid:{r:1.9,bad:1}, rocket:{g:1,w:7,h:9,zone:[1e9,1e9]},
+ // galaxy: the same kind of helpers, other species
+ seal:{g:1,gal:1,w:4.4,h:2.4,zone:[12,420],up:1.05,fw:.2,stat:'seals'}, gpenguin:{g:1,gal:1,w:2,h:2.4,zone:[12,330],up:.8,fw:.3},
+ moonbed:{g:1,gal:1,w:4.4,h:1.5,zone:[200,3300],up:1.05,fw:.1}, rover:{g:1,gal:1,w:4.6,h:3,zone:[420,1700],up:.5,fw:.65}, alien:{g:1,gal:1,w:2.6,h:3.2,zone:[600,1e9],up:.95,fw:.3,stat:'aliens'},
+ smoose:{g:1,gal:1,w:5,h:4.6,zone:[950,1e9],up:.95,fw:.3,stat:'smoose'}, robot:{g:1,gal:1,w:3.4,h:2.4,zone:[1500,4800],up:.6,fw:.6,stat:'robots'}, jelly:{g:1,gal:1,w:4,h:3,zone:[1800,1e9],up:1.1,fw:.1}, whale:{g:1,gal:1,w:7,h:3.6,zone:[2900,1e9],up:1.05,fw:.55,stat:'whales'},
+ goo:{g:1,gal:1,w:5.4,h:.5,zone:[330,1e9],bad:1}, spikes:{g:1,gal:1,w:3,h:3.4,zone:[1050,1e9],bad:1},
  iss:{r:6.5,big:1}, orbitshop:{r:5.5,big:1,pay:25}, moon:{r:8,big:1}, venus:{r:8,big:1}, mars:{r:7.4,big:1}, jupiter:{r:11,big:1}, saturn:{r:9,big:1}, pluto:{r:6,big:1}, wheel:{r:11,big:1,pay:100},
 };
 // little signs on the first stretch, before the landmarks get dense
-export const SIGNS=[[35,'Singan parking'],[70,'The roundabout'],[105,'Football pitch'],[185,'Sheep field'],[283,'Särö station (closed 1965)']];
+const EARTH_SIGNS=[[35,'Singan parking'],[70,'The roundabout'],[105,'Football pitch'],[185,'Sheep field'],[283,'Särö station (closed 1965)']];
 
 // Stops on the way up. Real distances in km; economy.js turns them into height. Every first visit gives golden seeds.
-export const SPACE=[
+const EARTH_SPACE=[
  {id:'space',km:100,name:'Space',sub:'Officially, since 100 km',say:'The sky ran out. Hampus holds his breath and gravity lets go a little.'},
  {id:'iss',km:408,name:'The space station',sub:'Please wipe your feet',say:'Six astronauts drop their toothbrushes.'},
  {id:'orbitshop',km:35786,name:'Singan Orbit',sub:'Open 24 hours, no gravity',say:'The highest Singan in the world. The milk is still at the back.'},
@@ -156,7 +161,7 @@ export const SPACE=[
  {id:'wheel',km:2.45e10,name:'The Great Wheel',sub:'Further out than Voyager 1',say:'So this is what makes the galaxy go round. A hamster wheel.'},
 ];
 // one at a time, next to the ordinary goals. t as in MISSIONS
-export const SPACE_GOALS=[
+const EARTH_SPACE_GOALS=[
  {t:'height',n:102,s:1,txt:'Climb to 1 km'},{t:'L_rockets',n:1,s:3,txt:'Find a rocket and ride it to space'},{t:'L_stars',n:20,s:2,txt:'Catch 20 stars in space'},
  {t:'height',n:260,s:3,txt:'Reach space, 100 km up'},{t:'L_cows',n:1,s:2,txt:'Bounce on the space cow'},{t:'L_asteroids',n:3,s:3,txt:'Smash 3 asteroids with the boost'},
  {t:'L_planets',n:1,s:3,txt:'Bounce on something enormous in space'},{t:'height',n:586,s:4,txt:'Fly as high as the Moon'},{t:'L_comets',n:5,s:4,txt:'Hitch a ride on 5 comets'},
@@ -164,3 +169,10 @@ export const SPACE_GOALS=[
  {t:'L_planets',n:10,s:6,txt:'Bounce on 10 enormous things'},{t:'L_teapots',n:1,s:6,txt:'Find the teapot between Earth and Mars'},{t:'height',n:985,s:8,txt:'Fly as high as Pluto'},
  {t:'height',n:1041,s:15,txt:'Reach the Great Wheel beyond the solar system'},
 ];
+
+// ---------- two worlds ----------
+// Every table below is swapped when Hampus moves between Earth (0) and the galaxy (1). Importing modules always see the current one.
+export let WORLD=0,LANDMARKS=EARTH_MARKS,LAUNCHERS=EARTH_LAUNCHERS,GLIDERS=EARTH_GLIDERS,BOOSTERS=EARTH_BOOSTERS,GEAR=EARTH_GEAR,MISSIONS=EARTH_MISSIONS,SIGNS=EARTH_SIGNS,SPACE=EARTH_SPACE,SPACE_GOALS=EARTH_SPACE_GOALS,UNIT='kr',TIER0=0;
+const GAL_GEAR=EARTH_GEAR.map(g=>({...g,txt:GAL.GEAR_TXT[g.id]}));
+export function setTables(w){ WORLD=w?1:0;
+  [LANDMARKS,LAUNCHERS,GLIDERS,BOOSTERS,GEAR,MISSIONS,SIGNS,SPACE,SPACE_GOALS,UNIT,TIER0]=w?[GAL.LANDMARKS,GAL.LAUNCHERS,GAL.GLIDERS,GAL.BOOSTERS,GAL_GEAR,GAL.MISSIONS,GAL.SIGNS,[],[],'dust',5]:[EARTH_MARKS,EARTH_LAUNCHERS,EARTH_GLIDERS,EARTH_BOOSTERS,EARTH_GEAR,EARTH_MISSIONS,EARTH_SIGNS,EARTH_SPACE,EARTH_SPACE_GOALS,'kr',0]; }

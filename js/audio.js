@@ -52,6 +52,9 @@ const SONGS=[
  // space: slow, wide and glittering
  {bpm:112,root:45,sc:MIN,form:'AABA',A:{ch:[0,5,3,6],l:['b-------9---7---','c-----b---9-----','a-------7---9---','8---9---b-------']},B:{ch:[5,6,0,4],l:['e---c---b-------','d---b---a-------','b---9---7---4---','6---8---b---d---']},
   bass:'0.....0...7.....',dr:'k.....h.s..h..h.',arp:[0,4,7,9],duty:.5},
+ // deep in the galaxy: driving and proud
+ {bpm:134,root:47,sc:MIN,form:'AABA',A:{ch:[0,5,2,6],l:['7---b---a-9-7---','5---9---8-7-5---','9-9.b---9-7-9---','8-a-d---b-a-8---']},B:{ch:[3,5,0,4],l:['a-a.c-a-8-a-c---','c---e---c-9-7---','b-9-b-e-b-9-7-9-','b---a---8-6-8-b-']},
+  bass:'0.7.0.7.0.7.0077',dr:'k.h.s.h.k.khs.ho',arp:[0,2,4,7],duty:.25},
 ];
 let next=0,i=0,song=0,want=0,calm=0,echo=null,waves={};
 export function mood(k,c=0){want=k;calm=c;}

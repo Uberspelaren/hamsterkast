@@ -53,6 +53,12 @@ export function groundTile(top,shade,dirt,h,kind){ const w=TILE,cv=document.crea
   for(let x=0;x<w;x++){ const g=kind==='water'?0:kind==='sand'?8+Math.round(2*Math.sin(x/w*Math.PI*6)+Math.sin(x/w*Math.PI*10)):8+TEETH[x%32]+(hash(x>>2,5)*3|0);
     for(let y=0;y<h;y++){ const deep=Math.max(.24,1-.7*Math.pow(y/h,.75)),far=Math.min(1,y/h*1.1);
       if(kind==='water'){ const a=x/w*Math.PI*2,wv=Math.sin(a*3+y*.33)+Math.sin(a*5-y*.21)+.7*Math.sin(a*2+y*.7),ray=Math.sin(a*4+y*.05)>.72&&y>10?1.22:1;put(x,y,y<1?[240,252,255]:wv>2&&y<34?[226,250,255]:wv>1.45&&y<60?mixc(dirt,[150,230,255],.5):mixc(dirt,[14,34,110],far*.85),(y<4?1.45:1)*ray);continue; }
+      if(kind==='star'){ // the Milky Way as a road: glowing dust on top, deep space underneath
+        const a=x/w*Math.PI*2,sw=Math.sin(a*2+y*.09)+Math.sin(a*3-y*.13+1)+.6*Math.sin(a*5+y*.21),edge=3+Math.round(1.4*Math.sin(a*4)+Math.sin(a*7)),q=hash(x,y),dust=Math.max(0,1-y/(h*.9));
+        if(y<1)put(x,y,top.map(v=>v+95),1);else if(y<edge)put(x,y,q>.8?[255,255,255]:top.map(v=>v+30),1);else if(y<edge+4)put(x,y,q>.6-(y-edge)*.1?top:shade,1);
+        else if(q>.994)put(x,y,[255,255,255],1);else if(q>.984)put(x,y,mixc(top,[255,255,255],.35),.9);
+        else put(x,y,sw>1.35?mixc(shade,top,.35):sw>.55?mixc(dirt,shade,.55):sw>-.6?dirt:mixc(dirt,[10,4,40],.45),(y<edge+7?.72:1)*(.28+.62*dust));
+        continue; }
       if(kind==='sand'&&y<g){const rip=(y*3+Math.round(3*Math.sin(x/w*Math.PI*8)))%9;put(x,y,y<1?top.map(v=>v+70):y<2?top.map(v=>v+38):y>=g-2?shade.map(v=>v*.82):rip===0?shade:hash(x,y)>.94?top.map(v=>v+40):top,1);continue;}
       if(y<g){const bl=hash(x,3)>.5?1:0;put(x,y,y<1?top.map(v=>v+78):y<3?top.map(v=>v+(bl?46:22)):y>=g-2?shade.map(v=>v*.66):y>=g-5?shade.map(v=>v*(bl?.92:.8)):(x+y*3)%7===0?top.map(v=>v+26):hash(x,y)>.7?shade:top,1);continue;}
       if(y===g){put(x,y,INK,1);continue;}
@@ -63,5 +69,5 @@ export function groundTile(top,shade,dirt,h,kind){ const w=TILE,cv=document.crea
       put(x,y,col,f*deep*(y<g+5?.62+.07*(y-g):1)); }
     // hanging roots
     if(kind==='turf'&&hash(x,900)>.93)for(let y=g+1;y<g+4+hash(x,901)*9;y++)put(x+Math.round(Math.sin(y*.9)),y,[92,60,40],.9); }
-  if(kind!=='water')for(let i=0;i<5;i++){const F=FIND[Math.floor(hash(i,dirt[0]|0)*FIND.length)],x0=8+i*24+(hash(i,31)*8|0),y0=26+(hash(i,32)*Math.max(1,h-60)|0);if(kind==='sand'&&i>3)continue;F.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')put(x0+x,y0+y,FC[ch],Math.max(.5,1-.5*y0/h));}));}
+  if(kind!=='water'&&kind!=='star')for(let i=0;i<5;i++){const F=FIND[Math.floor(hash(i,dirt[0]|0)*FIND.length)],x0=8+i*24+(hash(i,31)*8|0),y0=26+(hash(i,32)*Math.max(1,h-60)|0);if(kind==='sand'&&i>3)continue;F.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')put(x0+x,y0+y,FC[ch],Math.max(.5,1-.5*y0/h));}));}
   c.putImageData(I,0,0);return cv; }

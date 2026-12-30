@@ -1,5 +1,7 @@
 // Biomes: colours, hills and what grows where.
-export const BIOMES=[
+import {BIOMES as GALAXY} from './galaxy.js';
+import {WORLD} from './data.js';
+const EARTH=[
  {to:560,name:'coast',dirt:'#9c6238',kind:'turf',top:'#3fa4f0',bot:'#d8f6ff',far:'#6fa9d8',mid:'#3f9a7a',gr:'#5cc23a',gd:'#2f9136',sea:1,hill:[.5,.5],props:['birch','spruce','rock','redhouse','boathouse','pine','flagpole','fence','rock','bush']},
  {to:2060,name:'halland',dirt:'#a0652f',kind:'turf',top:'#4aa8f4',bot:'#ffe9a8',far:'#8fc4a8',mid:'#5fae4e',gr:'#8fcb2e',gd:'#4e9a2c',sea:1,hill:[.6,.35],props:['birch','beech','redhouse','windmill','fence','spruce','bush','flagpole','redhouse']},
  {to:2660,name:'oresund',dirt:'#8d6a4a',kind:'turf',top:'#4f8fe6',bot:'#f3dfc6',far:'#94aebb',mid:'#6f9680',gr:'#5fbf4a',gd:'#318f45',sea:1,hill:[.3,.25],props:['beech','windmill','linden','bush','fence','redhouse']},
@@ -14,13 +16,14 @@ export const BIOMES=[
  {to:6780,name:'namib',dirt:'#c4532a',kind:'sand',top:'#3a7fe0',bot:'#ffd2a8',far:'#e07b45',mid:'#c75a32',gr:'#dd8449',gd:'#bf6635',hill:[2,1.5],sharp:.4,props:['dune','rock','acacia','cactusbush']},
  {to:1e9,name:'cape',dirt:'#96593f',kind:'turf',top:'#d9849a',bot:'#ffe3bd',far:'#a58fa8',mid:'#6f8f78',gr:'#6cc944',gd:'#3a9440',sea:1,hill:[1.6,.8],props:['protea','bush','villa','protea','palm','rock']},
 ];
+export const biomes=()=>WORLD?GALAXY:EARTH;
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 export const mix=(a,b,t)=>{const A=Array.isArray(a)?a:hex(a),B=Array.isArray(b)?b:hex(b);return A.map((v,i)=>v+(B[i]-v)*t);};
 export const css=a=>Array.isArray(a)?`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`:a;
 const F=60; // half width of the blend between two biomes
-export function biomeIndex(x){let i=0;while(x>BIOMES[i].to)i++;return i;}
+export function biomeIndex(x){const BIOMES=biomes();let i=0;while(x>BIOMES[i].to)i++;return i;}
 export function palette(x){
-  const i=biomeIndex(x),b=BIOMES[i];let o=null,t=0;
+  const BIOMES=biomes(),i=biomeIndex(x),b=BIOMES[i];let o=null,t=0;
   if(BIOMES[i+1]&&x>b.to-F){o=BIOMES[i+1];t=(x-b.to+F)/(2*F);} else if(i&&x<BIOMES[i-1].to+F){o=BIOMES[i-1];t=.5-(x-BIOMES[i-1].to)/(2*F);}
   const p={i,water:b.water,sea:b.sea};for(const k of ['top','bot','far','mid','gr','gd'])p[k]=mix(b[k],o?o[k]:b[k],t);
   p.hf=b.hill[0]+((o?o.hill[0]:b.hill[0])-b.hill[0])*t;p.hm=b.hill[1]+((o?o.hill[1]:b.hill[1])-b.hill[1])*t;p.sharp=(b.sharp||0)*(1-t)+(o?(o.sharp||0)*t:0);

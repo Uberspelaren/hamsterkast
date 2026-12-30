@@ -21,6 +21,18 @@ const trampoline={draw(c,t,h){
   rrect(c,-1.45,-1.36,.5,.34,.12,C.mustard);rrect(c,.95,-1.36,.5,.34,.12,C.mustardDark);
 }};
 
+// the giant one: gold frame, springs, a star in the middle and arrows that run upwards
+const mega={draw(c,t,h){
+  const d=h?S(h*PI*5)*(1-h)*1.5:0,up=(t*1.6)%1;
+  if(!h)for(let i=0;i<3;i++){const k=(up+i)/3,y=-3-k*5;c.save();c.globalAlpha*=.85*(1-k);poly(c,[-1.5,y+.9,0,y-.5,1.5,y+.9,1.5,y+1.8,0,y+.4,-1.5,y+1.8],'#ffe45c');c.restore();}
+  for(const x of[-4.2,-1.5,1.5,4.2]){line(c,[x,-1.7,x*1.06,0],.34,C.ink);line(c,[x,-1.7,x*1.06,0],.2,'#ffb31a');}
+  for(let i=0;i<6;i++){const x=-3.6+i*1.44;line(c,[x,-1.7,x+.25,-1.35,x-.25,-1,x+.25,-.65,x,-.3],.13,'#9fe8ff');}
+  c.beginPath();c.moveTo(-4.4,-2.05);c.quadraticCurveTo(0,-2.05+d*2,4.4,-2.05);c.lineTo(4.4,-1.6);c.quadraticCurveTo(0,-1.5+d*2,-4.4,-1.6);c.closePath();c.fillStyle='#7a2ad8';c.fill();
+  c.beginPath();c.moveTo(-4.4,-2.1);c.quadraticCurveTo(0,-2.1+d*2,4.4,-2.1);c.lineWidth=.2;c.strokeStyle='#ff7af0';c.stroke();
+  for(let i=0;i<4;i++)rrect(c,-5+i*.42,-2.4,.42,.95,.08,i%2?C.white:C.red),rrect(c,3.32+i*.42,-2.4,.42,.95,.08,i%2?C.red:C.white);
+  const on=Math.floor(t*6);for(let i=0;i<9;i++)circ(c,-4+i,-1.32,.17,(i+on)%3?'#ffb31a':'#fff6cf');
+}};
+
 const trolley={draw(c,t,h){
   at(c,0,0,wob(h,6)*.09,1,1,()=>{
     const j=bump(h)*1.1;
@@ -314,4 +326,4 @@ const ufo={draw(c,t,h){
     for(let i=0;i<5;i++)circ(c,-1.8+i*.9,.26+(i==0||i==4?-.06:.05),.16,(Math.floor(t*4)+i)%2||h?[C.mustard,C.plasmaHot,C.glow,C.plasmaHot,C.mustard][i]:C.white);
   });
 }};
-export default {trampoline,trolley,golfer,moose,epa,parasol,vespa,bratwurst,dolphin,camel,elephant,ostrich,penguin,mud,cactus,lion,coin,seed,fuel,ring,balloon,gull,storm,plane,satellite,ufo};
+export default {trampoline,mega,trolley,golfer,moose,epa,parasol,vespa,bratwurst,dolphin,camel,elephant,ostrich,penguin,mud,cactus,lion,coin,seed,fuel,ring,balloon,gull,storm,plane,satellite,ufo};

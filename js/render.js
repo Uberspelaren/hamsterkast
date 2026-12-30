@@ -47,7 +47,7 @@ export class View{
   // s: {run, phase, angle, power, t, dt, save, fireP}
   frame(s){
     const t0=performance.now(),c=this.c,{W,H,d}=this,r=s.run,t=s.t,dt=s.dt,flying=r.mode==='fly'||r.mode==='roll';
-    const v=Math.hypot(r.vx,r.vy),yy=Math.max(0,r.y),tz=flying||r.mode==='end'?this.z0/(1+Math.min(1.7,Math.max(0,v-18)/105+yy/260)):this.z0;
+    const v=Math.hypot(r.vx,r.vy),yy=Math.max(0,r.y),tz=flying||r.mode==='end'?this.z0*.74/(1+Math.min(1.7,Math.max(0,v-18)/105+yy/260)):this.z0;
     this.z+=(tz-this.z)*Math.min(1,dt*(tz<this.z?3.2:1.6)); const z=this.z,cap=H*(this.port?.36:.40);let gy=this.gy;
     const rawY=gy-yy*z,hy=rawY>cap?rawY:cap; let zg=z;if(rawY<cap)zg=z*Math.max(.3,Math.sqrt((gy-cap)/(yy*z)));
     const aiming=!flying&&r.mode!=='end',st0=r.st;this.hxc+=((aiming?this.hxa:this.hx0+(r.boosting?W*(r.over?.17:.1):0))-this.hxc)*Math.min(1,dt*(aiming?30:r.boosting?5:2.2));const hx=this.hxc,X=r.x;r.ahead=(W-hx)/z+6;this.hx=hx;this.hy=hy;this.zg=zg;
@@ -121,7 +121,7 @@ export class View{
       if(p>0&&T.length>3){c.save();c.globalCompositeOperation='lighter';for(const[w,col,al]of[[.62,r.over||s.smashed&&r.t<4?'#ff6a1e':v>150?'#7a4aff':'#2f8cff',.34],[.3,r.over||s.smashed&&r.t<4?'#ffd23c':v>150?'#ff7af0':'#9fe8ff',.4]]){c.fillStyle=col;c.globalAlpha=al*p;c.beginPath();const n=T.length,B=[];for(let i=0;i<n;i++){const x=Math.max(-40,hx+(T[i][0]-X)*z),y=hy-hsNow(this)*.45+(yy-T[i][1])*z,h=hsNow(this)*w*(i/n);c.lineTo(x,y-h);B.push([x,y+h]);}for(let i=n-1;i>=0;i--)c.lineTo(B[i][0],B[i][1]);c.fill();}c.restore();}
     }else if(this.tail)this.tail.length=0;
     // Hampus
-    const st=r.st,hs=Math.max(z*1.25,17);let px=hx,py=hy-hs*.8,rot=0,pose='fly';
+    const st=r.st,hs=Math.max(z*1.25,15);let px=hx,py=hy-hs*.8,rot=0,pose='fly';
     if(held){px=lx+held.x*L;py=gy+held.y*L;rot=held.rot||0;pose=s.phase==='fire'?'scared':s.phase==='power'?(s.power>.7?'scared':'idle'):'idle';}
     else if(r.mode==='fly'){rot=-Math.atan2(r.vy,r.vx);if(st.glider==='none'&&!r.boosting&&!r.dive&&!r.climb&&r.st.v<60)rot=this.spin=(this.spin||0)+dt*Math.min(9,v*.35);else this.spin=0;pose=r.dive?'dive':s.scare>0?'scared':v>120?'happy':'fly';}
     else if(r.mode==='roll'){this.spin=(this.spin||0)+r.vx*dt*.7;rot=this.spin;pose='dizzy';}

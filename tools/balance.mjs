@@ -27,7 +27,7 @@ function perks(s){for(;;){const c=PERKS.filter(p=>s.perks[p.id]<p.max).map(p=>({
   plan.forEach((q,ix)=>{ const st=E.stats(s),rs=[];for(let i=0;i<K;i++)rs.push(bot(st));
     const x=med(rs.map(r=>r.x)),t=rs.reduce((a,r)=>a+r.t,0)/K+OVER,inc=rs.reduce((a,r)=>a+(E.income(r.x)+r.coinKr*st.coinMul)*st.mul,0)/K;
     const want=T*(.07+q.p**.8)/wsum,runs=Math.max(ix<4?.8:1,want/t);const w=q.o.k==='launcher'||q.o.k==='glider'||q.o.k==='booster'?1.7:.82;
-    const c=nice(inc*runs*w*(process.env.GALAXY?Math.min(1,.25+ix/28):1)); // a gentle start out theretime+=want;
+    const c=nice(inc*runs*w*(process.env.GALAXY?Math.min(1,.25+ix/28):1));time+=want; // a gentle start out there
     if(q.o.k==='level')COSTS.level[q.o.i][q.l]=c;else if(q.o.k==='gear')COSTS.gear[q.o.id][q.l]=c;else COSTS[q.o.k][q.o.i]=c;
     for(const r of rs.slice(0,Math.ceil(runs))){s.seeds+=r.n.seeds;for(const l of LANDMARKS)if(r.x>=l.x&&!s.cards.includes(l.id))s.cards.push(l.id);}
     s.seeds+=.75;perks(s);E.buy(s,q.o,true);

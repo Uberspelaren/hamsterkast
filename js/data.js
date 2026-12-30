@@ -125,7 +125,7 @@ const EARTH_MISSIONS = [
 ];
 // things. where: g = ground, s = sky. zone = [xmin,xmax]
 export const THINGS = {
- trampoline:{g:1,w:4,h:1.4,zone:[8,1100],up:1.0,fw:.05}, trolley:{g:1,w:3,h:2.4,zone:[15,1100],up:.55,fw:.35},
+ trampoline:{g:1,w:4,h:1.4,zone:[8,1100],up:1.1,fw:.35,spring:1.25}, mega:{g:1,w:10,h:2.6,zone:[1e9,1e9],up:1.4,fw:.8,spring:1.5}, trolley:{g:1,w:3,h:2.4,zone:[15,1100],up:.55,fw:.35},
  golfer:{g:1,w:2.4,h:3,zone:[260,560],up:.75,fw:.6,stat:'golfers'}, moose:{g:1,w:5,h:4.4,zone:[900,2300],up:.95,fw:.2,stat:'moose'},
  epa:{g:1,w:5,h:2.6,zone:[850,2350],up:.5,fw:.65}, parasol:{g:1,w:4,h:3.2,zone:[600,1950],up:.95,fw:.1},
  vespa:{g:1,w:3.4,h:2.4,zone:[3200,4080],up:.5,fw:.65}, bratwurst:{g:1,w:4.6,h:2.6,zone:[2400,3200],up:1.0,fw:.15},
@@ -139,7 +139,7 @@ export const THINGS = {
  asteroid:{r:1.9,bad:1}, rocket:{g:1,w:7,h:9,zone:[1e9,1e9]},
  // galaxy: the same kind of helpers, other species
  seal:{g:1,gal:1,w:4.4,h:2.4,zone:[12,420],up:1.05,fw:.2,stat:'seals'}, gpenguin:{g:1,gal:1,w:2,h:2.4,zone:[12,330],up:.8,fw:.3},
- moonbed:{g:1,gal:1,w:4.4,h:1.5,zone:[200,3300],up:1.05,fw:.1}, rover:{g:1,gal:1,w:4.6,h:3,zone:[420,1700],up:.5,fw:.65}, alien:{g:1,gal:1,w:2.6,h:3.2,zone:[600,1e9],up:.95,fw:.3,stat:'aliens'},
+ moonbed:{g:1,gal:1,w:4.4,h:1.5,zone:[200,3300],up:1.15,fw:.35,spring:1.25}, rover:{g:1,gal:1,w:4.6,h:3,zone:[420,1700],up:.5,fw:.65}, alien:{g:1,gal:1,w:2.6,h:3.2,zone:[600,1e9],up:.95,fw:.3,stat:'aliens'},
  smoose:{g:1,gal:1,w:5,h:4.6,zone:[950,1e9],up:.95,fw:.3,stat:'smoose'}, robot:{g:1,gal:1,w:3.4,h:2.4,zone:[1500,4800],up:.6,fw:.6,stat:'robots'}, jelly:{g:1,gal:1,w:4,h:3,zone:[1800,1e9],up:1.1,fw:.1}, whale:{g:1,gal:1,w:7,h:3.6,zone:[2900,1e9],up:1.05,fw:.55,stat:'whales'},
  goo:{g:1,gal:1,w:5.4,h:.5,zone:[330,1e9],bad:1}, spikes:{g:1,gal:1,w:3,h:3.4,zone:[1050,1e9],bad:1},
  iss:{r:6.5,big:1}, orbitshop:{r:5.5,big:1,pay:25}, moon:{r:8,big:1}, venus:{r:8,big:1}, mars:{r:7.4,big:1}, jupiter:{r:11,big:1}, saturn:{r:9,big:1}, pluto:{r:6,big:1}, wheel:{r:11,big:1,pay:100},

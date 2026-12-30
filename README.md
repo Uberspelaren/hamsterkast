@@ -15,8 +15,8 @@ A mobile web game: plain JavaScript modules and canvas, no build step, no depend
 | `js/engine.js` | Flight physics, no drawing |
 | `js/render.js`, `js/world.js` | Camera, scenery, biomes |
 | `js/pixel.js` | Turns the drawings into pixel art: low resolution, outlines, few colours |
-- `js/gfx.js`: last step of each frame on the graphics chip (glow, colour, dithering, vignette). Falls back to a simpler version without WebGL
-- `js/art/scenery.js`: clouds, hill textures and grass tufts, painted once at start
+| `js/gfx.js` | last step of each frame on the graphics chip (glow, colour, dithering, vignette). Falls back to a simpler version without WebGL |
+| `js/art/scenery.js` | clouds, hill textures and grass tufts, painted once at start |
 | `js/art/` | Everything drawn in code. `space.js` is all that floats high up, `power.js` has launcher effects and the power meter |
 | `js/audio.js` | Synthesised sound and music |
 

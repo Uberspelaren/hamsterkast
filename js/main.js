@@ -10,7 +10,8 @@ import * as snd from './audio.js';
 const $=id=>document.getElementById(id),KEY='hamsterkast.v1';
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let save=load(),run,phase='idle',angle=.6,power=0,pt=0,fireP=0,screen='ready',paused=false,happy=false,endT=0,scare=0,lastCard=-1,comboPerfect=0;
-function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const own=s.own;for(const k in n)if(n[k]&&typeof n[k]==='object'&&!Array.isArray(n[k]))s[k]={...n[k],...s[k]};if(!own){const upto=n=>Array.from({length:Math.max(1,n|0)},(_,i)=>i);s.own={glider:upto(s.gliders),booster:upto(s.boosters)};} // saves from before skipping existed
+function load(){const n=E.newSave();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const own=s.own;if(s.dry===undefined)s.kr=Math.round(s.kr*2.5); // the bouncier version pays more and has higher prices, so savings follow
+    for(const k in n)if(n[k]&&typeof n[k]==='object'&&!Array.isArray(n[k]))s[k]={...n[k],...s[k]};if(!own){const upto=n=>Array.from({length:Math.max(1,n|0)},(_,i)=>i);s.own={glider:upto(s.gliders),booster:upto(s.boosters)};} // saves from before skipping existed
   delete s.gliders;delete s.boosters;if(!LAUNCHERS.some(l=>l.id===s.launcher))s.launcher='hand';return{...n,...s};}}catch{}n.opt.shake=!reduced;return n;}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch{}}
 const view=new View($('game'));snd.setOpt(save.opt);
@@ -66,6 +67,8 @@ function events(){ for(const e of run.ev){ switch(e.k){
   case'bounce':snd.play('bounce',{imp:e.imp});view.squash=Math.min(1,e.imp/30);if(e.imp>25&&!reduced)view.shake=Math.max(view.shake,Math.min(.6,e.imp/120));view.burst(e.x,.3,Math.min(14,3+e.imp/5),css(palette(e.x).gd),4+e.imp*.12,{r:.3});scare=0;break;
   case'helper':snd.play(e.slam?'slam':'helper');view.pop(e.slam?'BELLY FLOP! '+(THINGNAME[e.thing]||''):THINGNAME[e.thing]||'BOING!',e.slam?C.mustard:C.white,e.slam?26:24);view.squash=.9;view.burst(e.x,e.y,e.slam?20:9,[C.white,C.mustard,C.red],e.slam?14:9,{r:.22,conf:1});if(e.slam&&!reduced)view.shake=.7;break;
   case'bad':snd.play('bad');view.pop(BAD[e.thing]||'Ouch',C.pink,20);scare=.8;break;
+  case'lucky':snd.play('slam');view.pop('LUCKY BOUNCE!',C.glow,30);view.squash=1;view.burst(e.x,1,24,[C.leaf,C.glow,C.white],13,{r:.25,conf:1});break;
+  case'jackpot':snd.play('jackpot');view.pop('JACKPOT!',C.mustard,44);view.squash=1;if(!reduced)view.shake=1;view.burst(e.x,e.y+1,60,[C.mustard,C.white,C.red,C.glow],20,{r:.3,conf:1,T:1.4});break;
   case'wind':snd.play('wind');view.pop('Second wind!',C.glow,26);break;
   case'end':snd.play('end');endT=0;break; } } run.ev.length=0; }
 let toastT=0;

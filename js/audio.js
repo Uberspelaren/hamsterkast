@@ -23,6 +23,7 @@ const S={
   bounce:(t,o)=>{const k=Math.min(1,(o.imp||10)/50);tone(190+80*k,t,.16+.1*k,{type:'sine',v:.18+.25*k,to:70});tone(700,t+.02,.09,{type:'sine',v:.06,to:1250});},
   helper:t=>{tone(180,t,.32,{type:'sine',v:.4,to:640});tone(270,t,.32,{v:.13,to:960});},
   slam:t=>{hiss(t,.35,900,120,.5,'lowpass');tone(90,t,.4,{type:'sine',v:.55,to:40});tone(240,t+.05,.4,{v:.2,to:1100});},
+  jackpot:t=>{[0,4,7,12,16,19,24,28].forEach((n,i)=>{tone(523*2**(n/12),t+i*.055,.35,{type:'square',v:.07});});hiss(t,.7,400,5000,.35);tone(80,t,.5,{type:'sine',v:.5,to:320});},
   bad:t=>{tone(230,t,.25,{type:'sawtooth',v:.12,to:90});}, wind:t=>[0,5,9].forEach((n,i)=>tone(392*2**(n/12),t+i*.07,.25,{v:.16})),
   end:t=>[7,4,0].forEach((n,i)=>tone(262*2**(n/12),t+i*.13,.3,{v:.15})),
   buy:t=>{tone(988,t,.09,{type:'square',v:.06});tone(1319,t+.08,.35,{type:'square',v:.06});hiss(t,.08,5000,3000,.1,'highpass');},

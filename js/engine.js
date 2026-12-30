@@ -8,16 +8,17 @@ export class Run{
   constructor(st,seed=Date.now()){
     this.st=st;this.R=rng(seed);this.x=0;this.y=2;this.vx=0;this.vy=0;this.t=0;this.mode='wait';this.dive=false;this.boost=false;
     this.fuel=st.fuel;this.winds=st.winds;this.top=0;this.air=0;this.airBest=0;this.coinKr=0;this.boosting=false;
-    this.n={coins:0,seeds:0,bounces:0,helpers:0,slams:0,rings:0,gulls:0,golfers:0,moose:0,camels:0,elephants:0};
+    this.n={coins:0,seeds:0,bounces:0,helpers:0,slams:0,rings:0,gulls:0,golfers:0,moose:0,camels:0,elephants:0,lucky:0,jackpot:0};
     this.ev=[];this.things=[];this.gx=14;this.sx=22;this.ahead=60;this.fillGround(80);
   }
   launch(angle,p,perfect,y=2){ const v=this.st.v*(perfect?1.1:.62+.38*p);this.perfect=perfect;this.y=y;this.vx=Math.cos(angle)*v;this.vy=Math.sin(angle)*v;this.mode='fly';this.emit('launch',{perfect}); }
   emit(k,d){this.ev.push({k,x:this.x,y:this.y,...d});}
   add(k,x,y){this.things.push({k,x,y,hit:-1,d:THINGS[k],ph:this.R()*6});}
+  // densest close to home, where throws are short
   fillGround(to){
     while(this.gx<to){ const x=this.gx,list=GROUND.filter(([,d])=>x>=d.zone[0]&&x<=d.zone[1]),good=list.filter(e=>!e[1].bad),bad=list.filter(e=>e[1].bad);
-      const wantBad=this.R()<.24&&bad.length,l=wantBad?bad:good; if(l.length)this.add(l[Math.floor(this.R()*l.length)][0],x,0);
-      this.gx+=(34+this.R()*34)/(1+.13*this.st.luck); }
+      const wantBad=this.R()<.15&&bad.length,l=wantBad?bad:good; if(l.length)this.add(l[Math.floor(this.R()*l.length)][0],x,0);
+      this.gx+=(34+this.R()*34)*Math.min(.85,.44+x*.00013)/(1+.1*this.st.luck); }
   }
   fillSky(){
     const st=this.st,R=this.R;
@@ -36,14 +37,19 @@ export class Run{
   // Hampus gets dizzy: every kick in a throw is weaker than the last, so chains always end
   tired(){return Math.pow(.87,this.n.helpers+this.n.rings*.4);}
   kick(){return (9+.16*this.st.v)*this.tired();}
+  // Luck. Both chances grow for every throw in a row without any (st.dry), so a bad streak always ends.
+  luckyBounce(){ if(this.n.lucky>=2||this.R()>.07+.012*this.st.luck+.03*Math.min(8,this.st.dry))return false;this.n.lucky++;const k=9+.16*this.st.v;
+    this.vy=Math.max(this.vy,k*(1.1+this.R()*.5));this.vx+=k*(.5+this.R()*.5);this.emit('lucky');return true; }
+  jackpot(){ if(this.n.jackpot||this.R()>(.04+.004*this.st.luck+.012*Math.min(8,this.st.dry))/(1+.12*this.n.helpers))return false;this.n.jackpot++;const v=this.st.v*(.75+this.R()*.35)+6,a=.6+this.R()*.35;
+    this.vx=Math.max(this.vx,Math.cos(a)*v);this.vy=Math.max(this.vy,Math.sin(a)*v);for(let i=0;i<16;i++){const T=.25+i*.09;this.add('coin',this.x+this.vx*T,Math.max(1.5,this.y+this.vy*T-.5*G*T*T));}this.fuel=this.st.fuel;this.emit('jackpot');return true; }
   hitThing(o){
     const d=o.d,st=this.st,k=this.kick(),v=Math.hypot(this.vx,this.vy);o.hit=0;
     const refuel=()=>{this.fuel=Math.min(st.fuel,this.fuel+st.fuel*st.refuel*this.tired());};
     if(d.g){
       if(d.bad){this.vx*=.6;this.vy*=.4;this.emit('bad',{thing:o.k});return;}
       const slam=this.dive&&this.vy<-6,m=slam?1.35+.12*st.slam:1;
-      this.vy=Math.min(Math.max(st.v*.95,24),Math.abs(this.vy)*.55+d.up*k*m);this.vx+=d.fw*k*m*.8;this.y=Math.max(this.y,.1);
-      if(this.mode==='roll')this.mode='fly';this.n.helpers++;if(slam)this.n.slams++;if(d.stat)this.n[d.stat]++;refuel();this.emit('helper',{thing:o.k,slam});return;
+      this.vy=Math.min(Math.max(st.v*.95,24),Math.abs(this.vy)*.55+d.up*k*m);this.vx=this.vx*.93+d.fw*k*m*.8;this.y=Math.max(this.y,.1);
+      if(this.mode==='roll')this.mode='fly';this.n.helpers++;if(slam)this.n.slams++;if(d.stat)this.n[d.stat]++;refuel();if(!this.jackpot())this.emit('helper',{thing:o.k,slam});return;
     }
     switch(o.k){
       case'coin':this.n.coins++;{const c=coinValue(o.x);this.coinKr+=c;this.emit('coin',{n:this.n.coins});}break;
@@ -76,15 +82,15 @@ export class Run{
     // collisions
     const sweep=Math.abs(this.vx)*dt*.5;
     for(const o of this.things){ if(o.hit>=0){o.hit+=dt;continue;} const d=o.d;
-      if(d.g){ if(Math.abs(o.x-this.x)<d.w*.5+.6+sweep&&this.y<d.h*.85&&(this.vy<=0||this.mode==='roll'))this.hitThing(o); }
+      if(d.g){ if(Math.abs(o.x-this.x)<d.w*.5+(d.bad?.3:1.3)+sweep&&this.y<d.h*.85&&(this.vy<=0||this.mode==='roll'))this.hitThing(o); }
       else{ const good=!d.bad,mg=(o.k==='coin'||o.k==='seed'||o.k==='fuel')?st.magnet:0,dx=o.x-this.x,dy=o.y-this.y,rr=d.r+1+(good?.5:-.2);
         if(mg&&dx*dx+dy*dy<(rr+mg*2)**2){const pull=Math.min(1,dt*12);o.x-=dx*pull;o.y-=dy*pull;}
         if(Math.abs(dx)<rr+mg*.4+sweep&&Math.abs(dy)<rr+mg*.4)this.hitThing(o); } }
     if(this.things.length>40&&this.things[0].x<this.x-140)this.things=this.things.filter(o=>o.x>this.x-140&&(o.d.g||o.hit<0||o.hit<.6));
     if(this.mode==='fly'&&this.y<=0&&this.vy<0){
       this.y=0;const imp=-this.vy;this.n.bounces++;this.air=0;
-      this.vy=imp*st.rest*(this.dive?.8:1);this.vx*=st.fric;this.emit('bounce',{imp});
-      if(this.vy<3.2){this.mode='roll';this.vy=0;}
+      this.vy=imp*st.rest*(this.dive?.8:1);this.vx*=st.fric;this.emit('bounce',{imp});if(imp>4)this.luckyBounce();
+      if(this.vy<2.4){this.mode='roll';this.vy=0;}
     }
     if(this.mode==='roll'&&this.vx<=.8){
       if(this.winds>0){this.winds--;this.mode='fly';this.y=.1;this.vx=8+st.v*.25;this.vy=8+st.v*.25;this.emit('wind');}

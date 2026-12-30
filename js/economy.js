@@ -5,7 +5,7 @@ import {COSTS} from './costs.js';
 export const newSave = () => ({v:1,kr:0,seeds:0,launchers:{hand:0},launcher:'hand',glider:0,booster:0,own:{glider:[0],booster:[0]},goal:null,
   gear:Object.fromEntries(GEAR.map(g=>[g.id,0])),perks:Object.fromEntries(PERKS.map(p=>[p.id,0])),
   best:0,bestThrow:0,cards:[],life:{throws:0,coins:0,perfect:0,golfers:0,moose:0,gulls:0,camels:0,elephants:0,earned:0,km:0},
-  missions:[0,1,2],nextMission:3,missionsDone:0,streak:0,time:0,finished:false,finishTime:0,
+  missions:[0,1,2],nextMission:3,missionsDone:0,streak:0,dry:0,time:0,finished:false,finishTime:0,
   opt:{sound:true,music:true,shake:true,speed:1},seen:{}});
 
 // monotone interpolation of real km in log space, so speed never jumps backwards
@@ -28,9 +28,9 @@ export function stats(s){
   const v=(L.v+((nx?nx.v:L.v*1.2)-L.v)*.15*lvl)*(1+.015*s.perks.tail);
   const g=GLIDERS[s.glider],b=BOOSTERS[s.booster],q=s.gear;
   return {launcher:L.id,tier:i,v,glider:g.id,ld:g.ld||0,vs:g.vs||0,booster:b.id,thrust:b.a||0,fuel:(b.T||0)*(1+.06*q.fuel),
-    cd:.0013*Math.pow(.965,q.aero),rest:.42+.024*q.ball,fric:.68+.02*q.ball,roll:9-.5*q.ball,
+    cd:.0013*Math.pow(.965,q.aero),rest:.6+.017*q.ball,fric:.79+.008*q.ball,roll:9-.5*q.ball,
     mul:(1+.12*q.sponsor)*(1+s.cards.length*(.02+.005*s.perks.cards)),coinMul:1+.25*s.perks.coins,
-    magnet:q.magnet*1.5,luck:q.luck,slam:q.slam,ball:q.ball,winds:s.perks.wind,refuel:.1*s.perks.refuel,
+    magnet:q.magnet*1.5,luck:q.luck,dry:s.dry||0,slam:q.slam,ball:q.ball,winds:s.perks.wind,refuel:.1*s.perks.refuel,
     zone:.07+.025*s.perks.aim};
 }
 export const costOf = { launcher:i=>COSTS.launcher[i], level:(i,l)=>COSTS.level[i][l], glider:i=>COSTS.glider[i], booster:i=>COSTS.booster[i], gear:(id,l)=>COSTS.gear[id][l] };
@@ -63,6 +63,7 @@ export function buyPerk(s,id){const p=PERKS.find(p=>p.id===id),l=s.perks[id];if(
 export function settle(s,r){
   const st=r.st,first=s.life.throws===0,rec=r.x>s.best;
   s.life.throws++; for(const k of ['coins','golfers','moose','gulls','camels','elephants'])s.life[k]+=r.n[k]||0;
+  s.dry=r.n.lucky||r.n.jackpot?0:(s.dry||0)+1; // unlucky throws make the next one luckier
   if(r.perfect){s.life.perfect++;s.streak++;}else s.streak=0;
   const newCards=LANDMARKS.filter(l=>r.x>=l.x&&!s.cards.includes(l.id)); newCards.forEach(l=>s.cards.push(l.id));
   const dist=Math.round(income(r.x)*st.mul),coins=Math.round(r.coinKr*st.mul*st.coinMul),cards=Math.round(newCards.reduce((a,l)=>a+(l.x?income(l.x)*.8:0),0)*st.mul);

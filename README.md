@@ -18,7 +18,7 @@ A mobile web game: plain JavaScript modules and canvas, no build step, no depend
 | `js/audio.js` | Synthesised sound and music |
 
 **Changing the length or balance:** edit `js/data.js`, then
-`HOURS=8.4 K=15 node tools/balance.mjs` (writes `js/costs.js`) and `node tools/verify.mjs` (simulated players finish the whole game and report hours).
+`HOURS=9 K=21 node tools/balance.mjs` (writes `js/costs.js`) and `node tools/verify.mjs` (simulated players finish the whole game and report hours) and `node tools/feel.mjs` (bounces and luck per throw).
 
 Fonts: Bowlby One and Familjen Grotesk, both SIL Open Font License.
 Add `?dev` to the address for a debug handle (`__g`) in the console.
